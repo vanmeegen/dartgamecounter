@@ -20,6 +20,15 @@ export function getLegWinner(game: X01Game): Player | null {
 }
 
 /**
+ * Describe the running game for the top bar, e.g. "501 Double Out · Leg 2 · First to 3".
+ */
+export function formatGameStatus(game: X01Game): string {
+  const rules = `${game.config.variant} ${game.config.outRule === "double" ? "Double" : "Single"} Out`;
+  if (game.config.legs <= 1) return rules;
+  return `${rules} · Leg ${game.state.currentLeg} · First to ${game.getLegsToWin()}`;
+}
+
+/**
  * Compute current game statistics for all players.
  */
 export function computeCurrentGameStats(game: X01Game): Map<string, X01PlayerStats> {

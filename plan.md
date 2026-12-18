@@ -22,6 +22,47 @@
 
 ---
 
+## E8 - Finishes, readability and detailed statistics
+
+- [x] ✅ **S81 - Optimal finishes**: double out follows the usual checkout chart and adapts to the
+      darts left in the visit (e.g. 110 with two darts: T20 Bull, 50 with the last dart: Bull);
+      single out is computed (fewest darts, biggest targets, plain singles when a dart is to spare)
+      and covers finishes up to 180
+- [x] ✅ **S82 - Readable score display**: average, player names and leg counters at least twice
+      as large; finish suggestion next to the score; opponent cards and keypad adapt to the space
+      available (checked from 320x568 up to tablet size, 2 to 8 players)
+- [x] ✅ **S83 - Match history**: every X01 match is stored with all legs and visits
+      (IndexedDB store `matchHistory`, schema v5, shared `openAppDatabase`)
+- [x] ✅ **S84 - Statistics screens**: per-player overview (last 10 / last 20 / all) with key
+      figures, average trend, score and hit distribution; match list; match detail with player
+      comparison and leg-by-leg, visit-by-visit breakdown. Logic lives in `StatisticsViewModel`
+      and `matchHistory.ts`, the views only render.
+
+Notes:
+
+- Matches played before S83 exist only as all-time totals; they are shown under
+  "Gesamt seit Beginn" and are not part of the detailed evaluation.
+- Detailed statistics cover X01 only; the other game modes do not record statistics yet.
+
+## E9 - Fresh light design and display checks
+
+- [x] ✅ **S91 - Light design**: new light, fresh theme as the default with a softer dark theme that
+      can be switched on the start screen and in the game menu (stored on the device); browser
+      auto-dark is switched off so colours stay as designed
+- [x] ✅ **S92 - Shared play layout**: all games use one play screen (status bar, scores, current
+      visit, input); the keypad takes all remaining height, wide displays (unfolded foldables,
+      tablets) show scores and input side by side, very short phones tighten everything above the
+      keypad
+- [x] ✅ **S93 - Review fixes**: larger labels on the play screen, player selection and trend chart
+      easier to hit, keypad label fallback for older browsers, lifetime totals show darts per leg,
+      saving a match no longer depends on `crypto.randomUUID`
+- [x] ✅ **S94 - Display check**: `bun run test:responsive` opens the app in Chromium at the sizes of
+      a small phone, Galaxy S24, iPhone SE, iPhone 16, OnePlus Open (folded and unfolded) and iPad
+      (portrait and landscape), in both designs with 2, 4 and 8 players, and checks overflow, key
+      sizes, minimum text size and contrast
+
+---
+
 ## Epics & Stories Overview
 
 | Epic | Description  | Status  |

@@ -20,7 +20,7 @@ export const AroundTheClockScoreDisplay = observer(function AroundTheClockScoreD
   const maxTarget = game.config.includesBull ? 21 : 20;
 
   return (
-    <Box sx={{ px: 1, py: 0.5 }}>
+    <Box>
       {game.players.map((player) => {
         const target = game.getPlayerTarget(player.id);
         const isActive = player.id === currentPlayerId;
@@ -47,7 +47,7 @@ export const AroundTheClockScoreDisplay = observer(function AroundTheClockScoreD
             >
               <Typography
                 variant="body2"
-                sx={{ fontWeight: isActive ? 700 : 400, fontSize: "0.85rem" }}
+                sx={{ fontWeight: isActive ? 700 : 400, fontSize: "1.1rem" }}
               >
                 {player.name}
               </Typography>

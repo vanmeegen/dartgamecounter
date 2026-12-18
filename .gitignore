@@ -4,6 +4,9 @@ node_modules/
 # Build output
 dist/
 
+# Screenshots written by scripts/responsive-check.mjs
+responsive-screenshots/
+
 # IDE
 .idea/
 .vscode/

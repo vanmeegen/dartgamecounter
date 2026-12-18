@@ -7,6 +7,7 @@ import { GameStore } from "./GameStore";
 import { UIStore } from "./UIStore";
 import { PresetStore } from "./PresetStore";
 import { StatisticsStore } from "./StatisticsStore";
+import { StatisticsViewModel } from "../components/statistics/StatisticsViewModel";
 import { isGamePreset, type Preset } from "../types";
 import { gameRegistry } from "../games/registry";
 
@@ -28,6 +29,7 @@ export class RootStore {
   uiStore: UIStore;
   presetStore: PresetStore;
   statisticsStore: StatisticsStore;
+  statisticsViewModel: StatisticsViewModel;
 
   constructor() {
     this.playerSetupStore = new PlayerSetupStore();
@@ -35,6 +37,7 @@ export class RootStore {
     this.uiStore = new UIStore();
     this.presetStore = new PresetStore();
     this.statisticsStore = new StatisticsStore();
+    this.statisticsViewModel = new StatisticsViewModel(this.statisticsStore);
   }
 
   /**

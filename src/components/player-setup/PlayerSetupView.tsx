@@ -18,6 +18,8 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import InstallMobileIcon from "@mui/icons-material/InstallMobile";
 import PeopleIcon from "@mui/icons-material/People";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import LightModeIcon from "@mui/icons-material/LightMode";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import { usePlayerSetupStore, useUIStore } from "../../hooks/useStores";
 import { AddPlayerForm } from "./AddPlayerForm";
@@ -25,14 +27,12 @@ import { PlayerList } from "./PlayerList";
 import { NextButton } from "./NextButton";
 import { PresetList } from "../presets/PresetList";
 import { ManagePlayersDialog } from "../dialogs/ManagePlayersDialog";
-import { AllTimeStatisticsDialog } from "../statistics/AllTimeStatisticsDialog";
 
 export const PlayerSetupView = observer(function PlayerSetupView(): JSX.Element {
   const playerSetupStore = usePlayerSetupStore();
   const uiStore = useUIStore();
   const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
   const [showManagePlayers, setShowManagePlayers] = useState(false);
-  const [showStatistics, setShowStatistics] = useState(false);
 
   const handleAddPlayer = (name: string): void => {
     playerSetupStore.addPlayer(name);
@@ -86,23 +86,30 @@ export const PlayerSetupView = observer(function PlayerSetupView(): JSX.Element 
         <Typography variant="h4" component="h1">
           Players
         </Typography>
-        <IconButton
-          onClick={() => setShowManagePlayers(true)}
-          title="Manage remembered players"
-          size="small"
-        >
-          <PeopleIcon />
-        </IconButton>
+        <Box sx={{ display: "flex", gap: 0.5 }}>
+          <IconButton
+            onClick={() => uiStore.toggleThemeMode()}
+            title={uiStore.themeMode === "light" ? "Dark design" : "Light design"}
+          >
+            {uiStore.themeMode === "light" ? <DarkModeIcon /> : <LightModeIcon />}
+          </IconButton>
+          <IconButton onClick={() => setShowManagePlayers(true)} title="Manage remembered players">
+            <PeopleIcon />
+          </IconButton>
+        </Box>
       </Box>
 
       {/* Menu entries */}
       <List disablePadding sx={{ mb: 1 }}>
         <ListItem disablePadding>
-          <ListItemButton onClick={() => setShowStatistics(true)}>
+          <ListItemButton onClick={() => uiStore.goToStatistics()}>
             <ListItemIcon sx={{ minWidth: 40 }}>
               <BarChartIcon />
             </ListItemIcon>
-            <ListItemText primary="Statistiken" secondary="Gesamt-Statistik aller Spieler" />
+            <ListItemText
+              primary="Statistiken"
+              secondary="Auswertung, letzte Spiele und Details pro Spieler"
+            />
           </ListItemButton>
         </ListItem>
       </List>
@@ -130,9 +137,6 @@ export const PlayerSetupView = observer(function PlayerSetupView(): JSX.Element 
 
       {/* Manage remembered players dialog */}
       <ManagePlayersDialog open={showManagePlayers} onClose={() => setShowManagePlayers(false)} />
-
-      {/* All-time statistics dialog */}
-      <AllTimeStatisticsDialog open={showStatistics} onClose={() => setShowStatistics(false)} />
     </Container>
   );
 });

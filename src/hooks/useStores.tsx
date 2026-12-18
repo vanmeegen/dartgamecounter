@@ -49,3 +49,7 @@ export function usePresetStore(): RootStore["presetStore"] {
 export function useStatisticsStore(): RootStore["statisticsStore"] {
   return useStores().statisticsStore;
 }
+
+export function useStatisticsViewModel(): RootStore["statisticsViewModel"] {
+  return useStores().statisticsViewModel;
+}

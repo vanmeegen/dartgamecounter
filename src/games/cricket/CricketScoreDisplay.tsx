@@ -19,6 +19,9 @@ function formatMarks(count: number, marksToClose: number): string {
   return "";
 }
 
+/** Width of the name column relative to one number column */
+const NAME_COLUMN_FLEX = 3.5;
+
 export const CricketScoreDisplay = observer(function CricketScoreDisplay({
   game,
 }: CricketScoreDisplayProps): JSX.Element {
@@ -26,10 +29,10 @@ export const CricketScoreDisplay = observer(function CricketScoreDisplay({
   const currentPlayerId = game.getCurrentPlayer().id;
 
   return (
-    <Box sx={{ px: 1, py: 0.5 }}>
+    <Box>
       {/* Header row */}
-      <Box sx={{ display: "flex", gap: 0.5, mb: 0.5 }}>
-        <Box sx={{ flex: 2 }} />
+      <Box sx={{ display: "flex", gap: 0.5, mb: 0.5, px: 0.5 }}>
+        <Box sx={{ flex: NAME_COLUMN_FLEX }} />
         {cricketNumbers.map((num) => (
           <Box
             key={num}
@@ -37,7 +40,7 @@ export const CricketScoreDisplay = observer(function CricketScoreDisplay({
               flex: 1,
               textAlign: "center",
               fontWeight: 700,
-              fontSize: "0.75rem",
+              fontSize: "1rem",
             }}
           >
             <Typography variant="caption" sx={{ fontWeight: 700 }}>
@@ -69,7 +72,7 @@ export const CricketScoreDisplay = observer(function CricketScoreDisplay({
               px: 0.5,
             }}
           >
-            <Box sx={{ flex: 2, overflow: "hidden" }}>
+            <Box sx={{ flex: NAME_COLUMN_FLEX, overflow: "hidden" }}>
               <Typography
                 variant="body2"
                 sx={{
@@ -77,7 +80,7 @@ export const CricketScoreDisplay = observer(function CricketScoreDisplay({
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
-                  fontSize: "0.85rem",
+                  fontSize: "1.1rem",
                 }}
               >
                 {player.name}
@@ -89,7 +92,7 @@ export const CricketScoreDisplay = observer(function CricketScoreDisplay({
                   variant="body2"
                   sx={{
                     fontWeight: 700,
-                    fontSize: "0.85rem",
+                    fontSize: "1.1rem",
                     color:
                       (marks.get(num) ?? 0) >= game.config.marksToClose
                         ? "success.main"
@@ -101,7 +104,7 @@ export const CricketScoreDisplay = observer(function CricketScoreDisplay({
               </Box>
             ))}
             <Box sx={{ flex: 1.5, textAlign: "center" }}>
-              <Typography variant="body2" sx={{ fontWeight: 700, fontSize: "0.95rem" }}>
+              <Typography variant="body2" sx={{ fontWeight: 700, fontSize: "1.2rem" }}>
                 {game.getPlayerScore(player.id)}
               </Typography>
             </Box>

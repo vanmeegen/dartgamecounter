@@ -5,6 +5,7 @@ import {
   computeCurrentGameStats,
   getAllTimeStats,
   formatAverage,
+  formatGameStatus,
   formatNumber,
 } from "../X01PresentationModel";
 import type { Player } from "../../../types";
@@ -109,5 +110,16 @@ describe("formatNumber", () => {
 
   test("formats zero correctly", () => {
     expect(formatNumber(0, 2)).toBe("0,00");
+  });
+});
+
+describe("formatGameStatus", () => {
+  test("names variant and out rule for a single-leg game", () => {
+    expect(formatGameStatus(new X01Game(players, config301Single))).toBe("301 Single Out");
+  });
+
+  test("adds the current leg and the target for a multi-leg game", () => {
+    const game = new X01Game(players, { variant: 501, outRule: "double", legs: 3 });
+    expect(formatGameStatus(game)).toBe("501 Double Out · Leg 1 · First to 3");
   });
 });

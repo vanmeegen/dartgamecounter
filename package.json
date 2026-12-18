@@ -14,6 +14,7 @@
     "test": "bun test",
     "test:watch": "bun test --watch",
     "test:coverage": "bun test --coverage",
+    "test:responsive": "node scripts/responsive-check.mjs",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -57,6 +58,7 @@
     "happy-dom": "^20.3.1",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
+    "playwright": "1.63.0",
     "prettier": "^3.8.0",
     "typescript-eslint": "^8.53.0"
   }

@@ -48,7 +48,7 @@ export function WinnerDialog({
       PaperProps={{ sx: { maxHeight: "90vh" } }}
     >
       <DialogTitle sx={{ textAlign: "center", pb: 0 }}>
-        <Icon sx={{ fontSize: 60, color: "secondary.main" }} />
+        <Icon sx={{ fontSize: 60, color: "primary.main" }} />
       </DialogTitle>
       <DialogContent sx={{ textAlign: "center" }}>
         <Typography variant="h4" gutterBottom>
@@ -58,8 +58,8 @@ export function WinnerDialog({
           sx={{
             py: 2,
             px: 3,
-            background: "linear-gradient(135deg, rgba(0,230,118,0.18) 0%, rgba(0,188,212,0.12) 100%)",
-            border: "1px solid rgba(0,230,118,0.25)",
+            bgcolor: "primary.main",
+            color: "primary.contrastText",
             borderRadius: 2,
             mb: 2,
           }}

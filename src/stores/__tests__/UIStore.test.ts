@@ -25,6 +25,11 @@ describe("UIStore", () => {
       expect(store.currentView).toBe("player-setup");
     });
 
+    test("goToStatistics sets view", () => {
+      store.goToStatistics();
+      expect(store.currentView).toBe("statistics");
+    });
+
     test("goToGameConfig sets view", () => {
       store.goToGameConfig();
       expect(store.currentView).toBe("game-config");
@@ -75,5 +80,71 @@ describe("UIStore", () => {
       expect(store.inputMethod).toBe("buttons");
       expect(store.showWinnerDialog).toBe(false);
     });
+  });
+});
+
+describe("UIStore theme", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  test("starts with the light theme", () => {
+    expect(new UIStore().themeMode).toBe("light");
+  });
+
+  test("toggles between light and dark", () => {
+    const store = new UIStore();
+    store.toggleThemeMode();
+    expect(store.themeMode).toBe("dark");
+    store.toggleThemeMode();
+    expect(store.themeMode).toBe("light");
+  });
+
+  test("remembers the chosen theme", () => {
+    new UIStore().toggleThemeMode();
+    expect(new UIStore().themeMode).toBe("dark");
+  });
+
+  test("ignores an unknown stored value", () => {
+    localStorage.setItem("dartgamecounter.theme", "purple");
+    expect(new UIStore().themeMode).toBe("light");
+  });
+
+  test("marks the document so page background and browser bar match the theme", () => {
+    const meta = document.createElement("meta");
+    meta.setAttribute("name", "theme-color");
+    document.head.appendChild(meta);
+
+    const store = new UIStore();
+    expect(document.documentElement.dataset.theme).toBe("light");
+    store.toggleThemeMode();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(meta.getAttribute("content")).toBe("#1c2428");
+    meta.remove();
+  });
+
+  test("keeps the theme when the game state is reset", () => {
+    const store = new UIStore();
+    store.toggleThemeMode();
+    store.reset();
+    expect(store.themeMode).toBe("dark");
+  });
+});
+
+describe("UIStore game menu", () => {
+  test("opens and closes", () => {
+    const store = new UIStore();
+    expect(store.showGameMenu).toBe(false);
+    store.openGameMenu();
+    expect(store.showGameMenu).toBe(true);
+    store.closeGameMenu();
+    expect(store.showGameMenu).toBe(false);
+  });
+
+  test("is closed by a reset", () => {
+    const store = new UIStore();
+    store.openGameMenu();
+    store.reset();
+    expect(store.showGameMenu).toBe(false);
   });
 });

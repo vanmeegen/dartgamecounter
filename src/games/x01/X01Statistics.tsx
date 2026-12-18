@@ -164,11 +164,11 @@ function StatsTable({
 }): JSX.Element {
   return (
     <Box sx={{ mb: 2 }}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, fontSize: "0.8rem" }}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, fontSize: "1rem" }}>
         {title}
       </Typography>
       <TableContainer>
-        <Table size="small" sx={{ "& td, & th": { px: 0.5, py: 0.25, fontSize: "0.75rem" } }}>
+        <Table size="small" sx={{ "& td, & th": { px: 0.5, py: 0.25, fontSize: "1rem" } }}>
           <TableHead>
             <TableRow>
               <TableCell sx={{ fontWeight: 600 }}></TableCell>

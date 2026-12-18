@@ -20,7 +20,7 @@ export const HalveItScoreDisplay = observer(function HalveItScoreDisplay({
   const target = game.getCurrentTarget();
 
   return (
-    <Box sx={{ px: 1, py: 0.5 }}>
+    <Box>
       {/* Round info */}
       <Box
         sx={{
@@ -59,7 +59,7 @@ export const HalveItScoreDisplay = observer(function HalveItScoreDisplay({
           >
             <Typography
               variant="body2"
-              sx={{ fontWeight: isActive ? 700 : 400, fontSize: "0.85rem" }}
+              sx={{ fontWeight: isActive ? 700 : 400, fontSize: "1.1rem" }}
             >
               {player.name}
             </Typography>

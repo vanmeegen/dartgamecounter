@@ -3,7 +3,8 @@
  */
 
 import { makeAutoObservable, runInAction } from "mobx";
-import type { AppView, InputMethod } from "../types";
+import type { AppView, InputMethod, ThemeMode } from "../types";
+import { PAGE_BACKGROUND } from "../theme/theme";
 
 // Type for the beforeinstallprompt event
 interface BeforeInstallPromptEvent extends Event {
@@ -11,10 +12,23 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+const THEME_STORAGE_KEY = "dartgamecounter.theme";
+
+function loadThemeMode(): ThemeMode {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    // Storage can be blocked (private mode); the light theme is the default
+    return "light";
+  }
+}
+
 export class UIStore {
   currentView: AppView = "player-setup";
   inputMethod: InputMethod = "buttons";
   showWinnerDialog = false;
+  showGameMenu = false;
+  themeMode: ThemeMode = loadThemeMode();
 
   // PWA install prompt
   private installPromptEvent: BeforeInstallPromptEvent | null = null;
@@ -26,6 +40,25 @@ export class UIStore {
       setupInstallPrompt: false,
     });
     this.checkIfInstalled();
+    this.applyThemeToDocument();
+  }
+
+  toggleThemeMode(): void {
+    this.themeMode = this.themeMode === "light" ? "dark" : "light";
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, this.themeMode);
+    } catch {
+      // Not remembered if storage is blocked; the theme still switches
+    }
+    this.applyThemeToDocument();
+  }
+
+  /** The page background (index.css) and the browser bar live outside the React tree. */
+  private applyThemeToDocument(): void {
+    document.documentElement.dataset.theme = this.themeMode;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", PAGE_BACKGROUND[this.themeMode]);
   }
 
   private checkIfInstalled(): void {
@@ -90,6 +123,14 @@ export class UIStore {
     this.showWinnerDialog = false;
   }
 
+  openGameMenu(): void {
+    this.showGameMenu = true;
+  }
+
+  closeGameMenu(): void {
+    this.showGameMenu = false;
+  }
+
   goToPlayerSetup(): void {
     this.currentView = "player-setup";
   }
@@ -102,9 +143,14 @@ export class UIStore {
     this.currentView = "game-play";
   }
 
+  goToStatistics(): void {
+    this.currentView = "statistics";
+  }
+
   reset(): void {
     this.currentView = "player-setup";
     this.inputMethod = "buttons";
     this.showWinnerDialog = false;
+    this.showGameMenu = false;
   }
 }

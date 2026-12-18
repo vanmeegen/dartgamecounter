@@ -5,7 +5,7 @@
 
 import { type JSX } from "react";
 import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
+import Button from "@mui/material/Button";
 import UndoIcon from "@mui/icons-material/Undo";
 import type { Multiplier } from "../../../types";
 
@@ -156,7 +156,7 @@ function SegmentLabel({ segment, index, cx, cy }: SegmentLabelProps): JSX.Elemen
   const tripleRadius = ((RADII.tripleOuter + RADII.triple) / 2 / 100) * cx;
   const triplePos = polarToCartesian(cx, cy, tripleRadius, angle);
 
-  const fontSize = cx * 0.045;
+  const fontSize = cx * 0.055;
 
   return (
     <g style={{ pointerEvents: "none" }}>
@@ -200,28 +200,26 @@ export function DartboardInput({ onThrow, onUndo }: DartboardInputProps): JSX.El
   const scale = (r: number): number => (r / 100) * cx;
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", gap: 0.5 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", gap: 1 }}>
       {/* Top controls */}
-      <Box sx={{ display: "flex", gap: 0.5, justifyContent: "center", alignItems: "center" }}>
-        <IconButton onClick={onUndo} size="small">
-          <UndoIcon fontSize="small" />
-        </IconButton>
-        <Box
-          onClick={handleMiss}
-          sx={{
-            px: 2,
-            py: 0.5,
-            bgcolor: "error.main",
-            color: "white",
-            borderRadius: 1,
-            cursor: "pointer",
-            fontSize: "0.875rem",
-            fontWeight: 600,
-            "&:hover": { bgcolor: "error.dark" },
-          }}
+      <Box sx={{ display: "flex", gap: 1 }}>
+        <Button
+          variant="outlined"
+          color="inherit"
+          onClick={onUndo}
+          aria-label="Undo"
+          sx={{ flex: 1, minHeight: 52, borderColor: "divider", bgcolor: "background.paper" }}
         >
-          MISS
-        </Box>
+          <UndoIcon sx={{ fontSize: "1.8rem" }} />
+        </Button>
+        <Button
+          variant="contained"
+          color="error"
+          onClick={handleMiss}
+          sx={{ flex: 2, minHeight: 52, fontSize: "1.3rem" }}
+        >
+          Miss
+        </Button>
       </Box>
 
       {/* Dartboard */}
@@ -301,7 +299,7 @@ export function DartboardInput({ onThrow, onUndo }: DartboardInputProps): JSX.El
             textAnchor="middle"
             dominantBaseline="central"
             fill="#fff"
-            fontSize={cx * 0.045}
+            fontSize={cx * 0.055}
             fontWeight="bold"
             style={{ pointerEvents: "none" }}
           >
@@ -313,7 +311,7 @@ export function DartboardInput({ onThrow, onUndo }: DartboardInputProps): JSX.El
             textAnchor="middle"
             dominantBaseline="central"
             fill="#fff"
-            fontSize={cx * 0.04}
+            fontSize={cx * 0.05}
             fontWeight="bold"
             style={{ pointerEvents: "none" }}
           >
