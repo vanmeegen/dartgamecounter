@@ -14,10 +14,12 @@ const StoreContext = createContext<RootStore | null>(null);
 // Provider component
 interface StoreProviderProps {
   children: ReactNode;
+  /** Stores to provide instead of the app-wide instance (used by tests) */
+  store?: RootStore;
 }
 
-export function StoreProvider({ children }: StoreProviderProps): ReactNode {
-  return <StoreContext.Provider value={rootStore}>{children}</StoreContext.Provider>;
+export function StoreProvider({ children, store = rootStore }: StoreProviderProps): ReactNode {
+  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 
 // Hook to access stores
