@@ -25,6 +25,11 @@ describe("UIStore", () => {
       expect(store.currentView).toBe("player-setup");
     });
 
+    test("goToStatistics sets view", () => {
+      store.goToStatistics();
+      expect(store.currentView).toBe("statistics");
+    });
+
     test("goToGameConfig sets view", () => {
       store.goToGameConfig();
       expect(store.currentView).toBe("game-config");

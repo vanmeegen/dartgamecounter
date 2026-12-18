@@ -11,6 +11,8 @@ import { X01ConfigView } from "./X01ConfigView";
 import { X01PlayView } from "./X01PlayView";
 import type { X01Config } from "./types";
 import type { Game } from "../types";
+import type { StatisticsStore } from "../../stores/StatisticsStore";
+import { createMatchRecord } from "./matchHistory";
 
 /** Register X01 game in the global registry */
 gameRegistry.register<X01Config>({
@@ -24,33 +26,8 @@ gameRegistry.register<X01Config>({
   PlayComponent: X01PlayView,
   createGame: (players, config) => new X01Game(players, config),
   recordStats: async (game: Game, statisticsStore: unknown) => {
-    const x01Game = game as X01Game;
-    const completedLegs = x01Game.getAllCompletedLegs();
-    if (completedLegs.length === 0) return;
-
-    const playerIdToName = new Map(x01Game.players.map((p) => [p.id, p.name]));
-    const playerNames = x01Game.players.map((p) => p.name);
-    const matchWinner = x01Game.getWinner();
-
-    const store = statisticsStore as {
-      recordGameStats(
-        gameType: string,
-        playerNames: string[],
-        completedLegs: unknown[],
-        playerIdToName: Map<string, string>,
-        gameVariant: number,
-        matchWinnerName: string | null
-      ): Promise<void>;
-    };
-
-    await store.recordGameStats(
-      "x01",
-      playerNames,
-      completedLegs,
-      playerIdToName,
-      x01Game.config.variant,
-      matchWinner?.name ?? null
-    );
+    const store = statisticsStore as StatisticsStore;
+    await store.recordMatch(createMatchRecord(game as X01Game, crypto.randomUUID(), Date.now()));
   },
 });
 
@@ -62,6 +39,13 @@ export { X01ScoreDisplay } from "./X01ScoreDisplay";
 export { X01CheckoutDisplay } from "./X01CheckoutDisplay";
 export { X01Statistics } from "./X01Statistics";
 export { calculateX01PlayerStats, createEmptyX01Stats } from "./statistics";
+export {
+  buildLegRounds,
+  calculateDetailedStats,
+  collectPlayerLegs,
+  createMatchRecord,
+  summarizeMatch,
+} from "./matchHistory";
 export { getCheckoutSuggestion, calculateCheckout, COMMON_CHECKOUTS } from "./checkout";
 export type {
   X01Config,

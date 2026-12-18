@@ -3,13 +3,9 @@
  */
 
 import { makeAutoObservable, runInAction } from "mobx";
-import { openDB, type IDBPDatabase } from "idb";
+import type { IDBPDatabase } from "idb";
 import type { PlayerPreset, GamePreset, Preset } from "../types";
-
-const DB_NAME = "dartgamecounter";
-const DB_VERSION = 4;
-const PRESET_STORE = "presets";
-const PLAYERS_STORE = "rememberedPlayers";
+import { openAppDatabase, PLAYERS_STORE, PRESET_STORE } from "./database";
 
 export class PresetStore {
   presets: Preset[] = [];
@@ -24,25 +20,7 @@ export class PresetStore {
 
   private async initDB(): Promise<void> {
     try {
-      this.db = await openDB(DB_NAME, DB_VERSION, {
-        upgrade(db, oldVersion) {
-          if (!db.objectStoreNames.contains(PRESET_STORE)) {
-            db.createObjectStore(PRESET_STORE, { keyPath: "id" });
-          }
-          if (oldVersion < 2) {
-            if (!db.objectStoreNames.contains(PLAYERS_STORE)) {
-              db.createObjectStore(PLAYERS_STORE, { keyPath: "name" });
-            }
-          }
-          // v3 → v4: playerStatistics store is handled by StatisticsStore
-          if (oldVersion < 4) {
-            if (db.objectStoreNames.contains("playerStatistics")) {
-              db.deleteObjectStore("playerStatistics");
-            }
-            db.createObjectStore("playerStatistics", { keyPath: "key" });
-          }
-        },
-      });
+      this.db = await openAppDatabase();
       await this.loadData();
     } catch {
       console.error("Failed to initialize IndexedDB");

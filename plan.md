@@ -31,9 +31,18 @@
 - [x] ✅ **S82 - Readable score display**: average, player names and leg counters at least twice
       as large; finish suggestion next to the score; opponent cards and keypad adapt to the space
       available (checked from 320x568 up to tablet size, 2 to 8 players)
-- [ ] **S83 - Match history**: every finished X01 match is stored with all legs and visits
-- [ ] **S84 - Statistics screens**: per-player overview (last 10 / last 20 / all), match list,
-      match detail with leg-by-leg and visit-by-visit breakdown
+- [x] ✅ **S83 - Match history**: every X01 match is stored with all legs and visits
+      (IndexedDB store `matchHistory`, schema v5, shared `openAppDatabase`)
+- [x] ✅ **S84 - Statistics screens**: per-player overview (last 10 / last 20 / all) with key
+      figures, average trend, score and hit distribution; match list; match detail with player
+      comparison and leg-by-leg, visit-by-visit breakdown. Logic lives in `StatisticsViewModel`
+      and `matchHistory.ts`, the views only render.
+
+Notes:
+
+- Matches played before S83 exist only as all-time totals; they are shown under
+  "Gesamt seit Beginn" and are not part of the detailed evaluation.
+- Detailed statistics cover X01 only; the other game modes do not record statistics yet.
 
 ---
 

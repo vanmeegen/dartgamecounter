@@ -5,7 +5,7 @@
 
 import { describe, expect, test, beforeEach } from "bun:test";
 import { StatisticsStore } from "../StatisticsStore";
-import type { CompletedLeg, VisitRecord } from "../../games/x01/types";
+import type { CompletedLeg, VisitRecord, X01MatchRecord } from "../../games/x01/types";
 
 interface MockValue {
   id?: string;
@@ -34,6 +34,7 @@ function createMockDB(): MockDB {
     presets: new Map(),
     rememberedPlayers: new Map(),
     playerStatistics: new Map(),
+    matchHistory: new Map(),
   };
 
   const handlers: MockHandlers = {
@@ -404,5 +405,82 @@ describe("StatisticsStore - with mock DB", () => {
       const dartsPerLeg = (stats.totalDartsInWonLegs as number) / (stats.wonLegCount as number);
       expect(dartsPerLeg).toBe(12);
     });
+  });
+});
+
+describe("StatisticsStore - match history", () => {
+  function makeMatch(id: string, playedAt: number, winnerId: string | null): X01MatchRecord {
+    return {
+      id,
+      gameType: "x01",
+      playedAt,
+      variant: 301,
+      outRule: "double",
+      legsToWin: 1,
+      players: [
+        { id: "p1", name: "Alice" },
+        { id: "p2", name: "Bob" },
+      ],
+      winnerId,
+      legs: [
+        {
+          legNumber: 1,
+          winnerId,
+          visitHistory: [
+            makeVisitRecord("p1", [{ segment: 20, multiplier: 3 }], 60, 241),
+            makeVisitRecord("p2", [{ segment: 20, multiplier: 1 }], 20, 281),
+          ],
+        },
+      ],
+    };
+  }
+
+  test("stores the match and keeps the newest first", async () => {
+    const { store, stores } = createStoreWithMockDB();
+    await store.recordMatch(makeMatch("m1", 100, "p1"));
+    await store.recordMatch(makeMatch("m2", 300, "p2"));
+    await store.recordMatch(makeMatch("m3", 200, null));
+
+    expect(store.matches.map((m) => m.id)).toEqual(["m2", "m3", "m1"]);
+    expect(stores.matchHistory.size).toBe(3);
+  });
+
+  test("updates the all-time totals of every player", async () => {
+    const { store } = createStoreWithMockDB();
+    await store.recordMatch(makeMatch("m1", 100, "p1"));
+
+    const alice = store.getPlayerStats("x01", "Alice") as Record<string, unknown>;
+    const bob = store.getPlayerStats("x01", "Bob") as Record<string, unknown>;
+    expect(alice.gamesPlayed).toBe(1);
+    expect(alice.gamesWon).toBe(1);
+    expect(bob.gamesPlayed).toBe(1);
+    expect(bob.gamesWon).toBe(0);
+  });
+
+  test("ignores a match without a completed leg", async () => {
+    const { store } = createStoreWithMockDB();
+    await store.recordMatch({ ...makeMatch("m1", 100, null), legs: [] });
+
+    expect(store.matches).toHaveLength(0);
+    expect(store.getPlayerStats("x01", "Alice")).toBeNull();
+  });
+
+  test("keeps the match list unchanged when saving fails", async () => {
+    const { store, handlers } = createStoreWithMockDB();
+    const put = handlers.put;
+    handlers.put = (storeName, value): Promise<string> =>
+      storeName === "matchHistory" ? Promise.reject(new Error("full")) : put(storeName, value);
+    await store.recordMatch(makeMatch("m1", 100, "p1"));
+
+    expect(store.matches).toHaveLength(0);
+  });
+
+  test("loads stored matches newest first", async () => {
+    const { store, stores } = createStoreWithMockDB();
+    stores.matchHistory.set("m1", makeMatch("m1", 100, "p1"));
+    stores.matchHistory.set("m2", makeMatch("m2", 300, "p2"));
+    await (store as unknown as { loadStats(): Promise<void> }).loadStats();
+
+    expect(store.matches.map((m) => m.id)).toEqual(["m2", "m1"]);
   });
 });

@@ -25,14 +25,12 @@ import { PlayerList } from "./PlayerList";
 import { NextButton } from "./NextButton";
 import { PresetList } from "../presets/PresetList";
 import { ManagePlayersDialog } from "../dialogs/ManagePlayersDialog";
-import { AllTimeStatisticsDialog } from "../statistics/AllTimeStatisticsDialog";
 
 export const PlayerSetupView = observer(function PlayerSetupView(): JSX.Element {
   const playerSetupStore = usePlayerSetupStore();
   const uiStore = useUIStore();
   const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
   const [showManagePlayers, setShowManagePlayers] = useState(false);
-  const [showStatistics, setShowStatistics] = useState(false);
 
   const handleAddPlayer = (name: string): void => {
     playerSetupStore.addPlayer(name);
@@ -98,11 +96,14 @@ export const PlayerSetupView = observer(function PlayerSetupView(): JSX.Element 
       {/* Menu entries */}
       <List disablePadding sx={{ mb: 1 }}>
         <ListItem disablePadding>
-          <ListItemButton onClick={() => setShowStatistics(true)}>
+          <ListItemButton onClick={() => uiStore.goToStatistics()}>
             <ListItemIcon sx={{ minWidth: 40 }}>
               <BarChartIcon />
             </ListItemIcon>
-            <ListItemText primary="Statistiken" secondary="Gesamt-Statistik aller Spieler" />
+            <ListItemText
+              primary="Statistiken"
+              secondary="Auswertung, letzte Spiele und Details pro Spieler"
+            />
           </ListItemButton>
         </ListItem>
       </List>
@@ -130,9 +131,6 @@ export const PlayerSetupView = observer(function PlayerSetupView(): JSX.Element 
 
       {/* Manage remembered players dialog */}
       <ManagePlayersDialog open={showManagePlayers} onClose={() => setShowManagePlayers(false)} />
-
-      {/* All-time statistics dialog */}
-      <AllTimeStatisticsDialog open={showStatistics} onClose={() => setShowStatistics(false)} />
     </Container>
   );
 });

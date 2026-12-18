@@ -9,6 +9,7 @@ import { StoreProvider, useUIStore } from "./hooks/useStores";
 import { PlayerSetupView } from "./components/player-setup/PlayerSetupView";
 import { GameConfigView } from "./components/game-config/GameConfigView";
 import { GamePlayView } from "./components/game-play/GamePlayView";
+import { StatisticsView } from "./components/statistics/StatisticsView";
 
 // Register all game modules
 import "./games/x01";
@@ -36,6 +37,7 @@ const AppContent = observer(function AppContent(): JSX.Element {
       {uiStore.currentView === "player-setup" && <PlayerSetupView />}
       {uiStore.currentView === "game-config" && <GameConfigView />}
       {uiStore.currentView === "game-play" && <GamePlayView />}
+      {uiStore.currentView === "statistics" && <StatisticsView />}
     </Box>
   );
 });

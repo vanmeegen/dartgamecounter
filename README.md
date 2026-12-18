@@ -17,14 +17,14 @@ A mobile-first Progressive Web App (PWA) for scoring dart games. Track scores, m
 
 ## Game Modes
 
-| Game                 | Description                                                                                                                                                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **X01 (301 / 501)**  | Classic countdown game. Choose between 301 or 501 starting score, with single-out or double-out finish rules. Includes a built-in checkout calculator that suggests optimal finishes when your remaining score is 170 or below. |
-| **Cricket**          | Close numbers 15--20 and Bull by hitting them three times. Score points on numbers you've closed that your opponents haven't.                                                                                                   |
-| **Around the Clock** | Hit every number from 1 to 20 in order. Optional Bull as a final target and optional multiplier advancement (doubles skip ahead by 2, triples by 3).                                                                            |
-| **Around the World** | A variant of Around the Clock with alternative configurations.                                                                                                                                                                  |
-| **Shanghai**         | Target a specific number each round. Land a single, double, and triple of the round's number in one turn for an instant "Shanghai" win.                                                                                         |
-| **Halve-It**         | Hit the target for each round to score, or miss and have your total halved. Progressively more challenging targets keep the pressure on.                                                                                        |
+| Game                 | Description                                                                                                                                                                                              |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **X01 (301 / 501)**  | Classic countdown game. Choose between 301 or 501 starting score, with single-out or double-out finish rules. Includes a built-in checkout calculator that suggests the finish for your remaining score. |
+| **Cricket**          | Close numbers 15--20 and Bull by hitting them three times. Score points on numbers you've closed that your opponents haven't.                                                                            |
+| **Around the Clock** | Hit every number from 1 to 20 in order. Optional Bull as a final target and optional multiplier advancement (doubles skip ahead by 2, triples by 3).                                                     |
+| **Around the World** | A variant of Around the Clock with alternative configurations.                                                                                                                                           |
+| **Shanghai**         | Target a specific number each round. Land a single, double, and triple of the round's number in one turn for an instant "Shanghai" win.                                                                  |
+| **Halve-It**         | Hit the target for each round to score, or miss and have your total halved. Progressively more challenging targets keep the pressure on.                                                                 |
 
 ## Features
 
@@ -45,14 +45,18 @@ A mobile-first Progressive Web App (PWA) for scoring dart games. Track scores, m
 
 ### Checkout Suggestions (X01)
 
-- When your remaining score is 170 or below, the app displays recommended finishing combinations
-- Respects your chosen out rule (single-out or double-out)
+- As soon as a finish is possible with the darts left in your visit, the app shows it next to your score
+- Double-out follows the usual checkout chart and adapts to the darts left (e.g. 110 with two darts: T20 Bull)
+- Single-out suggests as few darts as possible on the biggest targets, up to a 180 finish
 
 ### Statistics
 
 - Per-game session stats: darts thrown, averages, highest visits
 - All-time player statistics stored across sessions
 - X01-specific tracking: legs played, best leg, 60+, 100+, 140+, and 180 visits
+- Statistics screen per player for the last 10, the last 20 or all X01 matches: average, first-9 average,
+  checkout rate, win rate, best leg, high finish, average trend, score distribution and hit distribution
+- Match history: every X01 match is stored and can be opened leg by leg and visit by visit
 
 ### Presets
 

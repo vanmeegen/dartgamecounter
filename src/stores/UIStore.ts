@@ -102,6 +102,10 @@ export class UIStore {
     this.currentView = "game-play";
   }
 
+  goToStatistics(): void {
+    this.currentView = "statistics";
+  }
+
   reset(): void {
     this.currentView = "player-setup";
     this.inputMethod = "buttons";

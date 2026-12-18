@@ -3,17 +3,17 @@
  *
  * Statistics are stored per (gameType, playerName) pair.
  * Each game module defines its own stats shape; this store handles generic storage.
+ *
+ * In addition every X01 match is stored completely (all legs and visits), which
+ * is what the detailed statistics screens are calculated from.
  */
 
 import { makeAutoObservable, runInAction } from "mobx";
-import { openDB, type IDBPDatabase } from "idb";
+import type { IDBPDatabase } from "idb";
 import type { StoredPlayerStats } from "../types";
 import { calculateX01PlayerStats, createEmptyX01Stats } from "../games/x01/statistics";
-import type { X01AllTimePlayerStats, CompletedLeg } from "../games/x01/types";
-
-const DB_NAME = "dartgamecounter";
-const DB_VERSION = 4;
-const STATS_STORE = "playerStatistics";
+import type { X01AllTimePlayerStats, CompletedLeg, X01MatchRecord } from "../games/x01/types";
+import { MATCH_STORE, openAppDatabase, STATS_STORE } from "./database";
 
 function makeKey(gameType: string, playerName: string): string {
   return `${gameType}:${playerName}`;
@@ -22,6 +22,8 @@ function makeKey(gameType: string, playerName: string): string {
 export class StatisticsStore {
   /** Map of all-time stats keyed by `${gameType}:${playerName}` */
   allTimeStats = new Map<string, StoredPlayerStats>();
+  /** All stored X01 matches, newest first */
+  matches: X01MatchRecord[] = [];
   isLoading = true;
   private db: IDBPDatabase | null = null;
 
@@ -32,26 +34,7 @@ export class StatisticsStore {
 
   private async initDB(): Promise<void> {
     try {
-      this.db = await openDB(DB_NAME, DB_VERSION, {
-        upgrade(db, oldVersion) {
-          // Preserve existing stores
-          if (!db.objectStoreNames.contains("presets")) {
-            db.createObjectStore("presets", { keyPath: "id" });
-          }
-          if (oldVersion < 2) {
-            if (!db.objectStoreNames.contains("rememberedPlayers")) {
-              db.createObjectStore("rememberedPlayers", { keyPath: "name" });
-            }
-          }
-          // Migrate from v3 (old playerStatistics by playerName) to v4 (by composite key)
-          if (oldVersion < 4) {
-            if (db.objectStoreNames.contains(STATS_STORE)) {
-              db.deleteObjectStore(STATS_STORE);
-            }
-            db.createObjectStore(STATS_STORE, { keyPath: "key" });
-          }
-        },
-      });
+      this.db = await openAppDatabase();
       await this.loadStats();
     } catch {
       console.error("Failed to initialize statistics DB");
@@ -65,9 +48,13 @@ export class StatisticsStore {
     if (!this.db) return;
 
     try {
-      const stats = await this.db.getAll(STATS_STORE);
+      const [stats, matches] = await Promise.all([
+        this.db.getAll(STATS_STORE),
+        this.db.getAll(MATCH_STORE),
+      ]);
       runInAction(() => {
         this.allTimeStats = new Map(stats.map((s: StoredPlayerStats) => [s.key, s]));
+        this.matches = sortNewestFirst(matches as X01MatchRecord[]);
         this.isLoading = false;
       });
     } catch {
@@ -75,6 +62,38 @@ export class StatisticsStore {
       runInAction(() => {
         this.isLoading = false;
       });
+    }
+  }
+
+  /**
+   * Record a finished (or abandoned) X01 match: updates the all-time totals of
+   * every player and stores the match itself for the detailed statistics.
+   */
+  async recordMatch(match: X01MatchRecord): Promise<void> {
+    if (!this.db || match.legs.length === 0) return;
+
+    const winner = match.players.find((p) => p.id === match.winnerId);
+    await this.recordGameStats(
+      match.gameType,
+      match.players.map((p) => p.name),
+      match.legs,
+      new Map(match.players.map((p) => [p.id, p.name])),
+      match.variant,
+      winner?.name ?? null
+    );
+    await this.saveMatch(match);
+  }
+
+  private async saveMatch(match: X01MatchRecord): Promise<void> {
+    if (!this.db) return;
+
+    try {
+      await this.db.put(MATCH_STORE, match);
+      runInAction(() => {
+        this.matches = sortNewestFirst([...this.matches.filter((m) => m.id !== match.id), match]);
+      });
+    } catch {
+      console.error("Failed to save match");
     }
   }
 
@@ -195,6 +214,10 @@ export class StatisticsStore {
       return false;
     }
   }
+}
+
+function sortNewestFirst(matches: X01MatchRecord[]): X01MatchRecord[] {
+  return [...matches].sort((a, b) => b.playedAt - a.playedAt);
 }
 
 function minNullable(a: number | null, b: number | null): number | null {

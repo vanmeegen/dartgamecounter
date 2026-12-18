@@ -29,6 +29,7 @@ import {
   computeCurrentGameStats,
   getAllTimeStats,
 } from "./X01PresentationModel";
+import { createMatchRecord } from "./matchHistory";
 import type { GamePlayComponentProps } from "../types";
 import type { X01Game } from "./X01Game";
 import type { X01PlayerStats, X01AllTimePlayerStats } from "./types";
@@ -68,21 +69,7 @@ export const X01PlayView = observer(function X01PlayView({
   };
 
   const saveGameStats = (): void => {
-    const completedLegs = game.getAllCompletedLegs();
-    if (completedLegs.length === 0) return;
-
-    const playerIdToName = new Map(game.players.map((p) => [p.id, p.name]));
-    const playerNames = game.players.map((p) => p.name);
-    const matchWinner = game.getWinner();
-
-    statisticsStore.recordGameStats(
-      "x01",
-      playerNames,
-      completedLegs,
-      playerIdToName,
-      game.config.variant,
-      matchWinner?.name ?? null
-    );
+    statisticsStore.recordMatch(createMatchRecord(game, crypto.randomUUID(), Date.now()));
   };
 
   const handleNewGame = (): void => {
