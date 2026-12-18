@@ -2,7 +2,7 @@
  * PresetStore - manages presets and remembered players with IndexedDB persistence
  */
 
-import { makeAutoObservable, runInAction } from "mobx";
+import { makeAutoObservable, runInAction, toJS } from "mobx";
 import type { IDBPDatabase } from "idb";
 import type { PlayerPreset, GamePreset, Preset } from "../types";
 import { openAppDatabase, PLAYERS_STORE, PRESET_STORE } from "./database";
@@ -64,7 +64,7 @@ export class PresetStore {
     const preset: PlayerPreset = {
       id: crypto.randomUUID(),
       name,
-      playerNames,
+      playerNames: [...playerNames],
       createdAt: Date.now(),
     };
 
@@ -92,9 +92,10 @@ export class PresetStore {
     const preset: GamePreset = {
       id: crypto.randomUUID(),
       name,
-      playerNames,
+      playerNames: [...playerNames],
       gameType,
-      gameConfig,
+      // A plain copy: the database cannot store MobX observables
+      gameConfig: toJS(gameConfig),
       createdAt: Date.now(),
     };
 

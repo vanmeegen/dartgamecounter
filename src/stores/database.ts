@@ -34,5 +34,9 @@ export function openAppDatabase(): Promise<IDBPDatabase> {
         db.createObjectStore(MATCH_STORE, { keyPath: "id" });
       }
     },
+    // Another open copy of the app wants to upgrade the database: let it
+    blocking(_currentVersion, _blockedVersion, event) {
+      (event.target as IDBDatabase | null)?.close();
+    },
   });
 }

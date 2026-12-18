@@ -5,6 +5,8 @@
 
 import { describe, expect, test, beforeEach } from "bun:test";
 import { PresetStore } from "../PresetStore";
+import { GameStore } from "../GameStore";
+import { ensureX01Registered } from "../../test-utils/games";
 
 interface MockValue {
   id?: string;
@@ -41,7 +43,8 @@ function createMockDB(): MockDB {
     },
     put(storeName: string, value: MockValue): Promise<string> {
       const key = value.id ?? value.name ?? value.key ?? "";
-      stores[storeName]?.set(key, value);
+      // Like IndexedDB: values are copied and must be plain data
+      stores[storeName]?.set(key, structuredClone(value));
       return Promise.resolve(key);
     },
     delete(storeName: string, key: string): Promise<void> {
@@ -73,11 +76,13 @@ function injectMockDB(store: PresetStore): {
 describe("PresetStore - with mock DB", () => {
   let store: PresetStore;
   let handlers: MockHandlers;
+  let stores: Record<string, Map<string, unknown>>;
 
   beforeEach(() => {
     store = new PresetStore();
     const injected = injectMockDB(store);
     handlers = injected.handlers;
+    stores = injected.stores;
   });
 
   describe("savePlayerPreset", () => {
@@ -112,6 +117,31 @@ describe("PresetStore - with mock DB", () => {
       expect(preset?.name).toBe("Game Preset");
       expect(preset?.gameType).toBe("x01");
       expect(store.presets).toHaveLength(1);
+    });
+
+    test("saves the settings chosen in the game setup", async () => {
+      // The game store holds its config as MobX observables, which a database cannot copy
+      ensureX01Registered();
+      const gameStore = new GameStore();
+      gameStore.selectGame("x01");
+      gameStore.updateConfig({ variant: 301, outRule: "double", legs: 3 });
+
+      const preset = await store.saveGamePreset(
+        "BM",
+        ["Bernhard", "Marco"],
+        "x01",
+        gameStore.gameConfig as Record<string, unknown>
+      );
+
+      expect(preset).not.toBeNull();
+      expect(stores.presets?.get(preset?.id ?? "")).toEqual({
+        id: preset?.id,
+        name: "BM",
+        playerNames: ["Bernhard", "Marco"],
+        gameType: "x01",
+        gameConfig: { variant: 301, outRule: "double", legs: 3 },
+        createdAt: preset?.createdAt,
+      });
     });
 
     test("returns null when playerNames is empty", async () => {

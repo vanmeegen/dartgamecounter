@@ -1,8 +1,10 @@
 /**
- * SavePresetDialog - dialog for saving current setup as a preset
+ * SavePresetDialog - dialog for saving the current setup as a preset
  */
 
-import { useState, type JSX } from "react";
+import type { JSX } from "react";
+import { observer } from "mobx-react-lite";
+import Alert from "@mui/material/Alert";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
@@ -11,51 +13,18 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
-import { useStores } from "../../hooks/useStores";
+import Typography from "@mui/material/Typography";
+import { useSavePresetModel } from "../../hooks/useStores";
 
-interface SavePresetDialogProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-export function SavePresetDialog({ open, onClose }: SavePresetDialogProps): JSX.Element {
-  const rootStore = useStores();
-  const [presetName, setPresetName] = useState("");
-  const [includeGameConfig, setIncludeGameConfig] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-
-  const handleSave = async (): Promise<void> => {
-    if (!presetName.trim()) return;
-
-    setIsSaving(true);
-    try {
-      if (includeGameConfig) {
-        await rootStore.saveCurrentAsGamePreset(presetName.trim());
-      } else {
-        await rootStore.saveCurrentAsPlayerPreset(presetName.trim());
-      }
-      setPresetName("");
-      setIncludeGameConfig(false);
-      onClose();
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleClose = (): void => {
-    setPresetName("");
-    setIncludeGameConfig(false);
-    onClose();
-  };
+export const SavePresetDialog = observer(function SavePresetDialog(): JSX.Element {
+  const model = useSavePresetModel();
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
+    <Dialog open={model.isOpen} onClose={() => model.close()} maxWidth="xs" fullWidth>
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (presetName.trim() && !isSaving) {
-            handleSave();
-          }
+        onSubmit={(event) => {
+          event.preventDefault();
+          void model.save();
         }}
       >
         <DialogTitle>Save Preset</DialogTitle>
@@ -64,32 +33,46 @@ export function SavePresetDialog({ open, onClose }: SavePresetDialogProps): JSX.
             autoFocus
             margin="dense"
             label="Preset Name"
+            placeholder="e.g. BM"
             fullWidth
             variant="outlined"
-            value={presetName}
-            onChange={(e) => setPresetName(e.target.value)}
-            disabled={isSaving}
+            value={model.name}
+            onChange={(event) => model.setName(event.target.value)}
+            disabled={model.isSaving}
           />
           <FormControlLabel
             control={
               <Checkbox
-                checked={includeGameConfig}
-                onChange={(e) => setIncludeGameConfig(e.target.checked)}
-                disabled={isSaving}
+                checked={model.includeGameSettings}
+                onChange={(event) => model.setIncludeGameSettings(event.target.checked)}
+                disabled={model.isSaving}
               />
             }
-            label="Include game settings"
+            label="Include game settings (starts the game with one tap)"
+            sx={{ mt: 0.5 }}
           />
+          <Typography
+            data-testid="preset-summary"
+            sx={{ mt: 1, fontSize: "1.05rem", fontWeight: 600 }}
+          >
+            {model.summary}
+          </Typography>
+          {model.failed && (
+            <Alert severity="error" sx={{ mt: 1.5, fontSize: "1rem" }}>
+              The preset could not be saved on this device. Close other open copies of the app and
+              try again.
+            </Alert>
+          )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose} disabled={isSaving}>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => model.close()} disabled={model.isSaving}>
             Cancel
           </Button>
-          <Button type="submit" variant="contained" disabled={!presetName.trim() || isSaving}>
+          <Button type="submit" variant="contained" disabled={!model.canSave}>
             Save
           </Button>
         </DialogActions>
       </form>
     </Dialog>
   );
-}
+});

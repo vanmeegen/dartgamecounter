@@ -1,203 +1,18 @@
 /**
- * X01Statistics - displays current game and all-time statistics for X01 games
+ * X01Statistics - statistics table of the winner dialog: one column per
+ * player, switchable between the running game and the all-time figures so the
+ * whole table fits on a phone without scrolling.
  */
 
 import type { JSX } from "react";
 import { observer } from "mobx-react-lite";
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import { useUIStore } from "../../hooks/useStores";
+import type { StatsScope } from "../../types";
 import type { X01PlayerStats, X01AllTimePlayerStats } from "./types";
-import { formatNumber } from "./X01PresentationModel";
-
-interface StatsEntry {
-  label: string;
-  values: string[];
-}
-
-function buildGameStatsRows(
-  playerNames: string[],
-  stats: Map<string, X01PlayerStats>
-): StatsEntry[] {
-  const get = (name: string): X01PlayerStats | undefined => stats.get(name);
-  return [
-    {
-      label: "Legs gewonnen",
-      values: playerNames.map((n) => {
-        const s = get(n);
-        return s ? `${s.legsWon} / ${s.legsPlayed}` : "-";
-      }),
-    },
-    {
-      label: "Darts gesamt",
-      values: playerNames.map((n) => get(n)?.totalDarts.toString() ?? "-"),
-    },
-    {
-      label: "Darts/Leg",
-      values: playerNames.map((n) => {
-        const s = get(n);
-        return s?.dartsPerLeg !== null && s?.dartsPerLeg !== undefined
-          ? formatNumber(s.dartsPerLeg, 1)
-          : "-";
-      }),
-    },
-    {
-      label: "Average \u00D8",
-      values: playerNames.map((n) => {
-        const s = get(n);
-        return s ? formatNumber(s.average, 2) : "-";
-      }),
-    },
-    {
-      label: "Best Visit",
-      values: playerNames.map((n) => get(n)?.highestVisit.toString() ?? "-"),
-    },
-    {
-      label: "Best Leg",
-      values: playerNames.map((n) => {
-        const s = get(n);
-        return s?.bestLeg !== null && s?.bestLeg !== undefined ? `${s.bestLeg} Darts` : "-";
-      }),
-    },
-    {
-      label: "60+",
-      values: playerNames.map((n) => get(n)?.visits60Plus.toString() ?? "-"),
-    },
-    {
-      label: "100+",
-      values: playerNames.map((n) => get(n)?.visits100Plus.toString() ?? "-"),
-    },
-    {
-      label: "140+",
-      values: playerNames.map((n) => get(n)?.visits140Plus.toString() ?? "-"),
-    },
-    {
-      label: "180",
-      values: playerNames.map((n) => get(n)?.visits180.toString() ?? "-"),
-    },
-  ];
-}
-
-function buildAllTimeStatsRows(
-  playerNames: string[],
-  stats: Map<string, X01AllTimePlayerStats | null>
-): StatsEntry[] {
-  const get = (name: string): X01AllTimePlayerStats | null | undefined => stats.get(name);
-  return [
-    {
-      label: "Spiele",
-      values: playerNames.map((n) => {
-        const s = get(n);
-        return s ? `${s.gamesWon} / ${s.gamesPlayed}` : "-";
-      }),
-    },
-    {
-      label: "Legs",
-      values: playerNames.map((n) => {
-        const s = get(n);
-        return s ? `${s.legsWon} / ${s.legsPlayed}` : "-";
-      }),
-    },
-    {
-      label: "Darts gesamt",
-      values: playerNames.map((n) => get(n)?.totalDarts.toString() ?? "-"),
-    },
-    {
-      label: "Average \u00D8",
-      values: playerNames.map((n) => {
-        const s = get(n);
-        if (!s || s.totalDarts === 0) return "-";
-        return formatNumber((s.totalPointsScored / s.totalDarts) * 3, 2);
-      }),
-    },
-    {
-      label: "Darts/Leg",
-      values: playerNames.map((n) => {
-        const s = get(n);
-        if (!s || s.wonLegCount === 0) return "-";
-        return formatNumber(s.totalDartsInWonLegs / s.wonLegCount, 1);
-      }),
-    },
-    {
-      label: "Best Visit",
-      values: playerNames.map((n) => get(n)?.highestVisit.toString() ?? "-"),
-    },
-    {
-      label: "Best Leg",
-      values: playerNames.map((n) => {
-        const s = get(n);
-        return s?.bestLeg !== null && s?.bestLeg !== undefined ? `${s.bestLeg} Darts` : "-";
-      }),
-    },
-    {
-      label: "60+",
-      values: playerNames.map((n) => get(n)?.visits60Plus.toString() ?? "-"),
-    },
-    {
-      label: "100+",
-      values: playerNames.map((n) => get(n)?.visits100Plus.toString() ?? "-"),
-    },
-    {
-      label: "140+",
-      values: playerNames.map((n) => get(n)?.visits140Plus.toString() ?? "-"),
-    },
-    {
-      label: "180",
-      values: playerNames.map((n) => get(n)?.visits180.toString() ?? "-"),
-    },
-  ];
-}
-
-function StatsTable({
-  title,
-  playerNames,
-  rows,
-}: {
-  title: string;
-  playerNames: string[];
-  rows: StatsEntry[];
-}): JSX.Element {
-  return (
-    <Box sx={{ mb: 2 }}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, fontSize: "1rem" }}>
-        {title}
-      </Typography>
-      <TableContainer>
-        <Table size="small" sx={{ "& td, & th": { px: 0.5, py: 0.25, fontSize: "1rem" } }}>
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}></TableCell>
-              {playerNames.map((name) => (
-                <TableCell key={name} align="center" sx={{ fontWeight: 600 }}>
-                  {name}
-                </TableCell>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={row.label}>
-                <TableCell sx={{ whiteSpace: "nowrap", color: "text.secondary" }}>
-                  {row.label}
-                </TableCell>
-                {row.values.map((value, i) => (
-                  <TableCell key={i} align="center">
-                    {value}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Box>
-  );
-}
+import { buildAllTimeStatsRows, buildGameStatsRows, type WinnerStatsRow } from "./winnerStats";
 
 interface X01StatisticsProps {
   playerNames: string[];
@@ -205,18 +20,107 @@ interface X01StatisticsProps {
   allTimeStats: Map<string, X01AllTimePlayerStats | null>;
 }
 
+const SCOPE_LABEL: Record<StatsScope, string> = { game: "Dieses Spiel", allTime: "Gesamt" };
+const SCOPES: StatsScope[] = ["game", "allTime"];
+
+/** Label column and one equally wide column per player; many players scroll sideways */
+function gridColumns(playerCount: number): string {
+  return `minmax(5.5rem, 0.9fr) repeat(${playerCount}, minmax(4.25rem, 1fr))`;
+}
+
+const cellSx = {
+  py: 0.5,
+  px: 0.5,
+  fontSize: "1.05rem",
+  lineHeight: 1.25,
+  textAlign: "center",
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  borderBottom: "1px solid",
+  borderColor: "divider",
+} as const;
+
+const labelSx = { ...cellSx, textAlign: "left", color: "text.secondary" } as const;
+
+/** The average stands out: larger, bold and in the accent colour */
+const highlightSx = {
+  fontSize: "1.35rem",
+  fontWeight: 800,
+  color: "primary.main",
+  bgcolor: "action.hover",
+  py: 0.75,
+} as const;
+
+function StatsRow({ row }: { row: WinnerStatsRow }): JSX.Element {
+  const highlight = row.highlight ? highlightSx : null;
+  return (
+    <Box role="row" data-testid="winner-stats-row" sx={{ display: "contents" }}>
+      <Box
+        role="rowheader"
+        sx={{ ...labelSx, ...highlight, ...(highlight && { fontSize: "1.1rem" }) }}
+      >
+        {row.label}
+      </Box>
+      {row.values.map((value, index) => (
+        <Box role="cell" key={index} sx={{ ...cellSx, fontWeight: 600, ...highlight }}>
+          {value}
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
 export const X01Statistics = observer(function X01Statistics({
   playerNames,
   currentGameStats,
   allTimeStats,
 }: X01StatisticsProps): JSX.Element {
-  const gameRows = buildGameStatsRows(playerNames, currentGameStats);
-  const allTimeRows = buildAllTimeStatsRows(playerNames, allTimeStats);
+  const uiStore = useUIStore();
+  const scope = uiStore.winnerStatsScope;
+  const rows =
+    scope === "game"
+      ? buildGameStatsRows(playerNames, currentGameStats)
+      : buildAllTimeStatsRows(playerNames, allTimeStats);
 
   return (
-    <Box sx={{ mt: 1 }}>
-      <StatsTable title="Aktuelles Spiel" playerNames={playerNames} rows={gameRows} />
-      <StatsTable title="Gesamt-Statistik" playerNames={playerNames} rows={allTimeRows} />
+    <Box sx={{ mt: 1.5 }}>
+      <ToggleButtonGroup
+        value={scope}
+        exclusive
+        fullWidth
+        onChange={(_, next: StatsScope | null) =>
+          next !== null && uiStore.setWinnerStatsScope(next)
+        }
+        aria-label="Statistik"
+        sx={{ mb: 1, "& .MuiToggleButton-root": { minHeight: 44, py: 0.5 } }}
+      >
+        {SCOPES.map((value) => (
+          <ToggleButton key={value} value={value}>
+            {SCOPE_LABEL[value]}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+
+      <Box sx={{ overflowX: "auto" }}>
+        <Box
+          role="table"
+          data-testid="winner-stats"
+          sx={{ display: "grid", gridTemplateColumns: gridColumns(playerNames.length) }}
+        >
+          <Box role="row" sx={{ display: "contents" }}>
+            <Box sx={labelSx} />
+            {playerNames.map((name) => (
+              <Box role="columnheader" key={name} sx={{ ...cellSx, fontWeight: 700 }}>
+                {name}
+              </Box>
+            ))}
+          </Box>
+          {rows.map((row) => (
+            <StatsRow key={row.label} row={row} />
+          ))}
+        </Box>
+      </Box>
     </Box>
   );
 });

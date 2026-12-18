@@ -157,6 +157,21 @@ describe("StatisticsViewModel", () => {
   });
 
   describe("overview", () => {
+    test("leads with the two averages and keeps all other figures below", () => {
+      expect(model.heroTiles.map((t) => t.label)).toEqual(["Average", "First 9"]);
+      expect(model.detailTiles.map((t) => t.label)).toEqual([
+        "Checkout-Quote",
+        "Spiele gewonnen",
+        "Legs gewonnen",
+        "Best Leg",
+        "Ø Darts pro Leg",
+        "High Finish",
+        "Höchste Aufnahme",
+        "Busts",
+      ]);
+      expect([...model.heroTiles, ...model.detailTiles]).toEqual(model.tiles);
+    });
+
     test("shows the key figures of the active player as tiles", () => {
       const tile = (label: string): string | undefined =>
         model.tiles.find((t) => t.label === label)?.value;

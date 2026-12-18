@@ -40,6 +40,9 @@ export interface StatisticsSource {
   getPlayersWithStats(gameType: string): string[];
 }
 
+/** Average and First 9 lead the key figures */
+const HERO_TILE_COUNT = 2;
+
 export interface StatTile {
   label: string;
   value: string;
@@ -322,6 +325,16 @@ export class StatisticsViewModel {
       { label: "Höchste Aufnahme", value: formatPositive(stats.highestVisit) },
       { label: "Busts", value: stats.busts.toString() },
     ];
+  }
+
+  /** The two averages, shown large at the top. */
+  get heroTiles(): StatTile[] {
+    return this.tiles.slice(0, HERO_TILE_COUNT);
+  }
+
+  /** All other key figures, shown compactly below. */
+  get detailTiles(): StatTile[] {
+    return this.tiles.slice(HERO_TILE_COUNT);
   }
 
   /** Match averages in the selected range, oldest first. */

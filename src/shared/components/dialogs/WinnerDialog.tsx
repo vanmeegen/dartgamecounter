@@ -5,7 +5,6 @@
 
 import type { JSX, ReactNode } from "react";
 import Dialog from "@mui/material/Dialog";
-import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
@@ -26,6 +25,9 @@ interface WinnerDialogProps {
   children?: ReactNode;
 }
 
+/** The buttons share the width and keep their label on one line */
+const actionSx = { flex: 1, whiteSpace: "nowrap" } as const;
+
 export function WinnerDialog({
   open,
   winner,
@@ -45,46 +47,51 @@ export function WinnerDialog({
       onClose={isMatchWinner ? onNewGame : onNextLeg}
       maxWidth="sm"
       fullWidth
-      PaperProps={{ sx: { maxHeight: "90vh" } }}
+      PaperProps={{
+        // Use nearly the whole display on phones, so the statistics fit without scrolling
+        sx: { m: 1, width: "calc(100% - 16px)", maxHeight: "calc(100% - 16px)" },
+      }}
     >
-      <DialogTitle sx={{ textAlign: "center", pb: 0 }}>
-        <Icon sx={{ fontSize: 60, color: "primary.main" }} />
-      </DialogTitle>
-      <DialogContent sx={{ textAlign: "center" }}>
-        <Typography variant="h4" gutterBottom>
-          {title}
-        </Typography>
+      <DialogContent sx={{ textAlign: "center", px: 1.5, pt: 1.5, pb: 1 }}>
         <Box
+          data-testid="winner-banner"
           sx={{
-            py: 2,
-            px: 3,
+            display: "flex",
+            alignItems: "center",
+            gap: 1.5,
+            py: 1,
+            px: 1.5,
             bgcolor: "primary.main",
             color: "primary.contrastText",
             borderRadius: 2,
-            mb: 2,
+            textAlign: "left",
           }}
         >
-          <Typography variant="h3" sx={{ fontWeight: 700 }}>
-            {winner?.name ?? "Unknown"}
-          </Typography>
+          <Icon sx={{ fontSize: 44, flexShrink: 0 }} />
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontSize: "1.05rem", fontWeight: 600, lineHeight: 1.2 }}>
+              {title}
+            </Typography>
+            <Typography noWrap sx={{ fontSize: "1.8rem", fontWeight: 800, lineHeight: 1.15 }}>
+              {winner?.name ?? "Unknown"}
+            </Typography>
+            <Typography sx={{ fontSize: "1rem", lineHeight: 1.2 }}>{subtitle}</Typography>
+          </Box>
         </Box>
-        <Typography variant="body1" color="text.secondary">
-          {subtitle}
-        </Typography>
 
         {children}
       </DialogContent>
-      <DialogActions sx={{ justifyContent: "center", pb: 3, gap: 1 }}>
+      <DialogActions sx={{ justifyContent: "center", px: 1.5, pb: 1.5, pt: 0.5, gap: 1 }}>
         {isMatchWinner ? (
-          <Button variant="contained" size="large" onClick={onNewGame} autoFocus>
+          <Button variant="contained" size="large" onClick={onNewGame} autoFocus sx={actionSx}>
             New Game
           </Button>
         ) : (
           <>
-            <Button variant="outlined" size="large" onClick={onNewGame}>
+            <Button variant="outlined" size="large" onClick={onNewGame} sx={actionSx}>
               End Match
             </Button>
-            <Button variant="contained" size="large" onClick={onNextLeg} autoFocus>
+            <Button variant="contained" size="large" onClick={onNextLeg} autoFocus sx={actionSx}>
               Next Leg
             </Button>
           </>

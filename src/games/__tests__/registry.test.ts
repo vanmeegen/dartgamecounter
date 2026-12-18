@@ -30,12 +30,18 @@ function makeX01Definition(
 }
 
 describe("GameRegistry", () => {
+  // Other test files share this registry: put back what was registered before
+  let registeredBefore: GameDefinition | undefined;
+
   beforeEach(() => {
+    registeredBefore = gameRegistry.get("x01");
+    gameRegistry.unregister("x01");
     gameRegistry.register<X01Config>(makeX01Definition());
   });
 
   afterEach(() => {
     gameRegistry.unregister("x01");
+    if (registeredBefore) gameRegistry.register(registeredBefore);
   });
 
   test("re-registering an existing game type overwrites it", () => {

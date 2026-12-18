@@ -6,15 +6,12 @@ import { type JSX } from "react";
 import { observer } from "mobx-react-lite";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemText from "@mui/material/ListItemText";
+import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import PeopleIcon from "@mui/icons-material/People";
-import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
 import { useStores } from "../../hooks/useStores";
 import { isGamePreset, type Preset } from "../../types";
 import { getPresetDescription } from "./presetFormatting";
@@ -53,37 +50,64 @@ export const PresetList = observer(function PresetList(): JSX.Element {
 
   return (
     <Box>
-      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+      <Typography component="h2" sx={{ fontSize: "1.15rem", fontWeight: 700, mb: 1 }}>
         Quick Start
       </Typography>
-      <List dense disablePadding>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
         {presetStore.sortedPresets.map((preset) => (
-          <ListItem
+          <Paper
             key={preset.id}
-            disablePadding
-            secondaryAction={
-              <IconButton
-                edge="end"
-                size="small"
-                onClick={() => handleDeletePreset(preset)}
-                aria-label="delete preset"
-              >
-                <DeleteIcon fontSize="small" />
-              </IconButton>
-            }
+            data-testid="preset"
+            sx={{ display: "flex", alignItems: "stretch", overflow: "hidden" }}
           >
-            <ListItemButton onClick={() => handleLoadPreset(preset)}>
-              {isGamePreset(preset) ? (
-                <SportsEsportsIcon sx={{ mr: 1, color: "primary.main" }} />
-              ) : (
-                <PeopleIcon sx={{ mr: 1, color: "secondary.main" }} />
-              )}
-              <ListItemText primary={preset.name} secondary={getPresetDescription(preset)} />
-              <PlayArrowIcon sx={{ ml: 1, color: "success.main" }} />
-            </ListItemButton>
-          </ListItem>
+            <ButtonBase
+              onClick={() => handleLoadPreset(preset)}
+              aria-label={`Start ${preset.name}`}
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                minHeight: 64,
+                px: 1.5,
+                py: 1,
+                gap: 1.5,
+                justifyContent: "flex-start",
+                textAlign: "left",
+              }}
+            >
+              <Box
+                sx={{
+                  width: 44,
+                  height: 44,
+                  flexShrink: 0,
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  bgcolor: isGamePreset(preset) ? "primary.main" : "secondary.main",
+                  color: isGamePreset(preset) ? "primary.contrastText" : "secondary.contrastText",
+                }}
+              >
+                {isGamePreset(preset) ? <PlayArrowIcon /> : <PeopleIcon />}
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography noWrap sx={{ fontSize: "1.25rem", fontWeight: 700, lineHeight: 1.25 }}>
+                  {preset.name}
+                </Typography>
+                <Typography sx={{ fontSize: "1rem", color: "text.secondary", lineHeight: 1.3 }}>
+                  {getPresetDescription(preset)}
+                </Typography>
+              </Box>
+            </ButtonBase>
+            <IconButton
+              onClick={() => handleDeletePreset(preset)}
+              aria-label={`Delete preset ${preset.name}`}
+              sx={{ alignSelf: "center", mr: 0.5 }}
+            >
+              <DeleteIcon />
+            </IconButton>
+          </Paper>
         ))}
-      </List>
+      </Box>
     </Box>
   );
 });
