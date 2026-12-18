@@ -1,5 +1,6 @@
 /**
- * X01CheckoutDisplay - shows checkout suggestion when in range
+ * X01CheckoutDisplay - shows the finish suggestion next to the current score.
+ * Always renders its grid cell so the score stays centred when there is no finish.
  */
 
 import type { JSX } from "react";
@@ -14,26 +15,17 @@ interface X01CheckoutDisplayProps {
 
 export const X01CheckoutDisplay = observer(function X01CheckoutDisplay({
   suggestion,
-}: X01CheckoutDisplayProps): JSX.Element | null {
-  if (!suggestion) return null;
+}: X01CheckoutDisplayProps): JSX.Element {
+  if (!suggestion) return <span />;
 
   return (
-    <Box
-      sx={{
-        py: 0.5,
-        px: 1.5,
-        bgcolor: "success.dark",
-        borderRadius: 1,
-        ml: "auto",
-        display: "flex",
-        alignItems: "center",
-        gap: 1,
-      }}
-    >
-      <Typography variant="caption" sx={{ opacity: 0.8 }}>
-        OUT:
+    <Box data-testid="checkout-suggestion" sx={{ minWidth: 0 }}>
+      <Typography sx={{ fontSize: "0.8rem", color: "text.secondary", lineHeight: 1.2 }}>
+        Finish
       </Typography>
-      <Typography variant="body2" sx={{ fontWeight: 700, letterSpacing: 0.5 }}>
+      <Typography
+        sx={{ fontSize: "1.15rem", fontWeight: 700, lineHeight: 1.15, textWrap: "balance" }}
+      >
         {suggestion.description}
       </Typography>
     </Box>

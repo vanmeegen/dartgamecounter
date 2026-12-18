@@ -23,7 +23,6 @@ import { DartboardInput } from "../../shared/components/dartboard";
 import { CurrentVisitDisplay } from "../../shared/components/CurrentVisitDisplay";
 import { WinnerDialog } from "../../shared/components/dialogs";
 import { X01ScoreDisplay } from "./X01ScoreDisplay";
-import { X01CheckoutDisplay } from "./X01CheckoutDisplay";
 import { X01Statistics } from "./X01Statistics";
 import {
   getLegWinner as findLegWinner,
@@ -175,13 +174,12 @@ export const X01PlayView = observer(function X01PlayView({
         <X01ScoreDisplay game={game} />
       </Box>
 
-      {/* Current visit + Checkout in a row */}
+      {/* Current visit */}
       <Box sx={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 1, px: 1, pb: 1 }}>
         <CurrentVisitDisplay
           visit={game.state.currentVisit}
           lastCompletedVisit={game.lastCompletedVisit}
         />
-        <X01CheckoutDisplay suggestion={game.getCheckoutSuggestion()} />
       </Box>
 
       {/* Input area - takes remaining space */}

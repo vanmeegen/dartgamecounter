@@ -77,11 +77,12 @@ export const CurrentVisitDisplay = observer(function CurrentVisitDisplay({
             justifyContent: "center",
             bgcolor: slot ? "background.paper" : "rgba(255,255,255,0.04)",
             border: isBusted && slot ? "2px solid" : "1px solid",
-            borderColor: isBusted && slot
-              ? "error.main"
-              : slot
-                ? "rgba(0,188,212,0.3)"
-                : "rgba(255,255,255,0.06)",
+            borderColor:
+              isBusted && slot
+                ? "error.main"
+                : slot
+                  ? "rgba(0,188,212,0.3)"
+                  : "rgba(255,255,255,0.06)",
             borderRadius: 1,
           }}
         >
@@ -97,9 +98,7 @@ export const CurrentVisitDisplay = observer(function CurrentVisitDisplay({
               {slot.display}
             </Typography>
           ) : (
-            <Typography sx={{ fontSize: "1.2rem", color: "rgba(255,255,255,0.15)" }}>
-              —
-            </Typography>
+            <Typography sx={{ fontSize: "1.2rem", color: "rgba(255,255,255,0.15)" }}>—</Typography>
           )}
         </Paper>
       ))}

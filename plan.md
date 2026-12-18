@@ -28,8 +28,9 @@
       darts left in the visit (e.g. 110 with two darts: T20 Bull, 50 with the last dart: Bull);
       single out is computed (fewest darts, biggest targets, plain singles when a dart is to spare)
       and covers finishes up to 180
-- [ ] **S82 - Readable score display**: larger average and player names, sizes that adapt to
-      every phone display
+- [x] ✅ **S82 - Readable score display**: average, player names and leg counters at least twice
+      as large; finish suggestion next to the score; opponent cards and keypad adapt to the space
+      available (checked from 320x568 up to tablet size, 2 to 8 players)
 - [ ] **S83 - Match history**: every finished X01 match is stored with all legs and visits
 - [ ] **S84 - Statistics screens**: per-player overview (last 10 / last 20 / all), match list,
       match detail with leg-by-leg and visit-by-visit breakdown

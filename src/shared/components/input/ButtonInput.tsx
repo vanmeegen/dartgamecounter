@@ -34,6 +34,24 @@ const modifierButtonSx = {
   fontWeight: 700,
 } as const;
 
+/**
+ * Shared sx for the number, bull and miss buttons. The label scales with the
+ * keypad itself (container query units), so it fits whatever space the score
+ * display leaves on a given phone.
+ */
+const numberButtonSx = {
+  flex: 1,
+  minWidth: 0,
+  minHeight: 0,
+  p: 0,
+  fontSize: "clamp(1.1rem, min(10cqw, 9cqh), 3.5rem)",
+  fontWeight: 700,
+  lineHeight: 1,
+} as const;
+
+/** A keypad row that may shrink below the height of its labels */
+const keypadRowSx = { display: "flex", gap: "2px", flex: 1, minHeight: 0 } as const;
+
 export function ButtonInput({ onThrow, onUndo }: ButtonInputProps): JSX.Element {
   const [modifier, setModifier] = useState<Multiplier>(1);
 
@@ -65,7 +83,15 @@ export function ButtonInput({ onThrow, onUndo }: ButtonInputProps): JSX.Element 
   ];
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: "2px", height: "100%" }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "2px",
+        height: "100%",
+        containerType: "size",
+      }}
+    >
       {/* Modifier row: D, T, Undo */}
       <Box sx={{ display: "flex", gap: "2px" }}>
         <Button
@@ -99,23 +125,15 @@ export function ButtonInput({ onThrow, onUndo }: ButtonInputProps): JSX.Element 
       </Box>
 
       {/* Number grid */}
-      <Box sx={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: "2px" }}>
+      <Box sx={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: "2px", minHeight: 0 }}>
         {numbers.map((row, rowIndex) => (
-          <Box key={rowIndex} sx={{ display: "flex", gap: "2px", flex: 1 }}>
+          <Box key={rowIndex} sx={keypadRowSx}>
             {row.map((num) => (
               <Button
                 key={num}
                 variant="outlined"
                 onClick={() => handleNumberClick(num)}
-                sx={{
-                  flex: 1,
-                  minWidth: 0,
-                  fontSize: "clamp(1.5rem, 10vw, 7vh)",
-                  fontWeight: 700,
-                  p: 0,
-                  lineHeight: 1,
-                  minHeight: 0,
-                }}
+                sx={numberButtonSx}
               >
                 {formatButtonLabel(num, modifier)}
               </Button>
@@ -124,37 +142,18 @@ export function ButtonInput({ onThrow, onUndo }: ButtonInputProps): JSX.Element 
         ))}
 
         {/* Bottom row: 25/Bull and Miss */}
-        <Box sx={{ display: "flex", gap: "2px", flex: 1 }}>
+        <Box sx={keypadRowSx}>
           <Button
             variant="outlined"
             onClick={handleBull}
             sx={{
-              flex: 1,
-              minWidth: 0,
-              fontSize: "clamp(1.5rem, 10vw, 7vh)",
-              fontWeight: 700,
-              p: 0,
-              lineHeight: 1,
-              minHeight: 0,
+              ...numberButtonSx,
               bgcolor: modifier >= 2 ? "rgba(0,188,212,0.2)" : undefined,
             }}
           >
             {getBullButtonText(modifier)}
           </Button>
-          <Button
-            variant="outlined"
-            color="error"
-            onClick={handleMiss}
-            sx={{
-              flex: 1,
-              minWidth: 0,
-              fontSize: "clamp(1.5rem, 10vw, 7vh)",
-              fontWeight: 700,
-              p: 0,
-              lineHeight: 1,
-              minHeight: 0,
-            }}
-          >
+          <Button variant="outlined" color="error" onClick={handleMiss} sx={numberButtonSx}>
             M
           </Button>
         </Box>
