@@ -60,6 +60,10 @@ Notes:
       a small phone, Galaxy S24, iPhone SE, iPhone 16, OnePlus Open (folded and unfolded) and iPad
       (portrait and landscape), in both designs with 2, 4 and 8 players, and checks overflow, key
       sizes, minimum text size and contrast
+- [x] ✅ **S95 - Unit tests for the new screens**: component tests render the play screen, game
+      menu, keypad, current visit and X01 score display with the app's stores and theme (no extra
+      test library); theme tests check the contrast of both colour themes and that index.html,
+      manifest and index.css follow the light theme
 
 ---
 
