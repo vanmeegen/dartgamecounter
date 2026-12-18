@@ -523,3 +523,19 @@ describe("X01Game", () => {
     });
   });
 });
+
+describe("X01Game checkout suggestion above 170", () => {
+  const players = [{ id: "p1", name: "Alice" }];
+
+  test("suggests T20 T20 T20 on 180 with single out", () => {
+    const game = new X01Game(players, { variant: 301, outRule: "single", legs: 1 });
+    game.state.players[0].score = 180;
+    expect(game.getCheckoutSuggestion()?.description).toBe("T20 T20 T20");
+  });
+
+  test("suggests nothing on 180 with double out", () => {
+    const game = new X01Game(players, { variant: 301, outRule: "double", legs: 1 });
+    game.state.players[0].score = 180;
+    expect(game.getCheckoutSuggestion()).toBeNull();
+  });
+});

@@ -282,13 +282,11 @@ export class X01Game implements Game {
 
   /**
    * Get checkout suggestion for current player.
-   * Returns null if score > 170 or no checkout possible.
+   * Returns null if no checkout is possible with the darts left in the visit.
    */
   getCheckoutSuggestion(): CheckoutSuggestion | null {
     const score = this.getCurrentPlayerScore().score;
     const dartsRemaining = 3 - this.state.currentVisit.darts.length;
-
-    if (score > 170 || dartsRemaining === 0) return null;
 
     return getCheckoutSuggestion(score, dartsRemaining, this.config.outRule);
   }
