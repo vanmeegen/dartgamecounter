@@ -72,16 +72,21 @@ export class StatisticsStore {
   async recordMatch(match: X01MatchRecord): Promise<void> {
     if (!this.db || match.legs.length === 0) return;
 
-    const winner = match.players.find((p) => p.id === match.winnerId);
-    await this.recordGameStats(
-      match.gameType,
-      match.players.map((p) => p.name),
-      match.legs,
-      new Map(match.players.map((p) => [p.id, p.name])),
-      match.variant,
-      winner?.name ?? null
-    );
-    await this.saveMatch(match);
+    try {
+      const winner = match.players.find((p) => p.id === match.winnerId);
+      await this.recordGameStats(
+        match.gameType,
+        match.players.map((p) => p.name),
+        match.legs,
+        new Map(match.players.map((p) => [p.id, p.name])),
+        match.variant,
+        winner?.name ?? null
+      );
+      await this.saveMatch(match);
+    } catch {
+      // Leaving a game must work even if its statistics cannot be recorded
+      console.error("Failed to record match");
+    }
   }
 
   private async saveMatch(match: X01MatchRecord): Promise<void> {

@@ -44,6 +44,23 @@ Notes:
   "Gesamt seit Beginn" and are not part of the detailed evaluation.
 - Detailed statistics cover X01 only; the other game modes do not record statistics yet.
 
+## E9 - Fresh light design and display checks
+
+- [x] ✅ **S91 - Light design**: new light, fresh theme as the default with a softer dark theme that
+      can be switched on the start screen and in the game menu (stored on the device); browser
+      auto-dark is switched off so colours stay as designed
+- [x] ✅ **S92 - Shared play layout**: all games use one play screen (status bar, scores, current
+      visit, input); the keypad takes all remaining height, wide displays (unfolded foldables,
+      tablets) show scores and input side by side, very short phones tighten everything above the
+      keypad
+- [x] ✅ **S93 - Review fixes**: larger labels on the play screen, player selection and trend chart
+      easier to hit, keypad label fallback for older browsers, lifetime totals show darts per leg,
+      saving a match no longer depends on `crypto.randomUUID`
+- [x] ✅ **S94 - Display check**: `bun run test:responsive` opens the app in Chromium at the sizes of
+      a small phone, Galaxy S24, iPhone SE, iPhone 16, OnePlus Open (folded and unfolded) and iPad
+      (portrait and landscape), in both designs with 2, 4 and 8 players, and checks overflow, key
+      sizes, minimum text size and contrast
+
 ---
 
 ## Epics & Stories Overview

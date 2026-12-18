@@ -19,7 +19,7 @@ export const ShanghaiScoreDisplay = observer(function ShanghaiScoreDisplay({
   const currentPlayerId = game.getCurrentPlayer().id;
 
   return (
-    <Box sx={{ px: 1, py: 0.5 }}>
+    <Box>
       {/* Round info */}
       <Box
         sx={{
@@ -58,7 +58,7 @@ export const ShanghaiScoreDisplay = observer(function ShanghaiScoreDisplay({
           >
             <Typography
               variant="body2"
-              sx={{ fontWeight: isActive ? 700 : 400, fontSize: "0.85rem" }}
+              sx={{ fontWeight: isActive ? 700 : 400, fontSize: "1.1rem" }}
             >
               {player.name}
             </Typography>

@@ -20,7 +20,7 @@ export const AroundTheWorldScoreDisplay = observer(function AroundTheWorldScoreD
   const currentPlayerId = game.getCurrentPlayer().id;
 
   return (
-    <Box sx={{ px: 1, py: 0.5 }}>
+    <Box>
       {game.players.map((player) => {
         const target = game.getPlayerTarget(player.id);
         const progress = game.getPlayerScore(player.id);
@@ -47,7 +47,7 @@ export const AroundTheWorldScoreDisplay = observer(function AroundTheWorldScoreD
             >
               <Typography
                 variant="body2"
-                sx={{ fontWeight: isActive ? 700 : 400, fontSize: "0.85rem" }}
+                sx={{ fontWeight: isActive ? 700 : 400, fontSize: "1.1rem" }}
               >
                 {player.name}
               </Typography>

@@ -54,19 +54,19 @@ export const MatchList = observer(function MatchList({ model }: MatchListProps):
                   color={RESULT_COLOR[row.result]}
                   variant="outlined"
                   size="small"
-                  sx={{ fontSize: "0.9rem", fontWeight: 600 }}
+                  sx={{ fontSize: "1rem", fontWeight: 600 }}
                 />
                 <Typography sx={{ fontSize: "1.15rem", fontWeight: 700 }}>{row.legs}</Typography>
               </Box>
               <Typography noWrap sx={{ fontSize: "1.05rem" }}>
                 {row.opponents}
               </Typography>
-              <Typography sx={{ fontSize: "0.9rem", color: "text.secondary" }}>
+              <Typography sx={{ fontSize: "1rem", color: "text.secondary" }}>
                 {row.date} · {row.game}
               </Typography>
             </Box>
             <Box sx={{ textAlign: "right" }}>
-              <Typography sx={{ fontSize: "0.9rem", color: "text.secondary" }}>Average</Typography>
+              <Typography sx={{ fontSize: "1rem", color: "text.secondary" }}>Average</Typography>
               <Typography sx={{ fontSize: "1.4rem", fontWeight: 700, lineHeight: 1.1 }}>
                 {row.average}
               </Typography>

@@ -7,7 +7,7 @@ import type { JSX } from "react";
 import { observer } from "mobx-react-lite";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import Chip from "@mui/material/Chip";
+import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
 import Tab from "@mui/material/Tab";
@@ -38,8 +38,18 @@ const RANGE_LABEL: Record<StatsRange, string> = {
   all: "Alle",
 };
 
-/** Button and tab labels as written, large enough to read and short enough not to wrap */
-const plainLabelSx = { fontSize: "1rem", textTransform: "none", whiteSpace: "nowrap" } as const;
+/** Keeps button and tab labels on one line on narrow phones */
+const plainLabelSx = { whiteSpace: "nowrap" } as const;
+
+/** Player buttons: pill shaped, one line, never squeezed by their neighbours */
+const playerButtonSx = {
+  fontSize: "1.05rem",
+  minHeight: 44,
+  borderRadius: 22,
+  px: 2,
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+} as const;
 
 interface ModelProps {
   model: StatisticsViewModel;
@@ -73,14 +83,22 @@ const PlayerStatistics = observer(function PlayerStatistics({ model }: ModelProp
     <Box>
       <Box sx={{ display: "flex", gap: 1, overflowX: "auto", pb: 1, mb: 1 }}>
         {model.playerNames.map((name) => (
-          <Chip
+          <Button
             key={name}
-            label={name}
-            color={name === model.activePlayer ? "primary" : "default"}
-            variant={name === model.activePlayer ? "filled" : "outlined"}
+            variant={name === model.activePlayer ? "contained" : "outlined"}
+            color={name === model.activePlayer ? "primary" : "inherit"}
+            aria-pressed={name === model.activePlayer}
             onClick={() => model.selectPlayer(name)}
-            sx={{ fontSize: "1rem", fontWeight: 600, height: 40, borderRadius: 20, px: 0.5 }}
-          />
+            sx={{
+              ...playerButtonSx,
+              ...(name !== model.activePlayer && {
+                borderColor: "divider",
+                bgcolor: "background.paper",
+              }),
+            }}
+          >
+            {name}
+          </Button>
         ))}
       </Box>
 

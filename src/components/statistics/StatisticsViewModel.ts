@@ -236,6 +236,14 @@ export class StatisticsViewModel {
     this.expandedLeg = this.expandedLeg === legNumber ? null : legNumber;
   }
 
+  /** Select the trend point closest to a tap at `fraction` (0-1) of the plot width. */
+  selectTrendPointAt(fraction: number): void {
+    const last = this.trend.length - 1;
+    if (last < 0) return;
+    const index = Math.round(Math.min(Math.max(fraction, 0), 1) * last);
+    this.toggleTrendPoint(index);
+  }
+
   toggleTrendPoint(index: number): void {
     this.selectedTrendIndex = this.selectedTrendIndex === index ? null : index;
   }
@@ -393,6 +401,13 @@ export class StatisticsViewModel {
         label: "Average",
         value: formatOptional(
           totals.totalDarts > 0 ? (totals.totalPointsScored / totals.totalDarts) * 3 : null,
+          2
+        ),
+      },
+      {
+        label: "Darts/Leg (gewonnen)",
+        value: formatOptional(
+          totals.wonLegCount > 0 ? totals.totalDartsInWonLegs / totals.wonLegCount : null,
           1
         ),
       },

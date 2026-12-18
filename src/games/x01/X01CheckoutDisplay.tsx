@@ -20,11 +20,9 @@ export const X01CheckoutDisplay = observer(function X01CheckoutDisplay({
 
   return (
     <Box data-testid="checkout-suggestion" sx={{ minWidth: 0 }}>
-      <Typography sx={{ fontSize: "0.8rem", color: "text.secondary", lineHeight: 1.2 }}>
-        Finish
-      </Typography>
+      <Typography sx={{ fontSize: "1rem", lineHeight: 1.2 }}>Finish</Typography>
       <Typography
-        sx={{ fontSize: "1.15rem", fontWeight: 700, lineHeight: 1.15, textWrap: "balance" }}
+        sx={{ fontSize: "1.25rem", fontWeight: 700, lineHeight: 1.15, textWrap: "balance" }}
       >
         {suggestion.description}
       </Typography>

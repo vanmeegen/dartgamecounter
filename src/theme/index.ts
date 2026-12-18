@@ -2,4 +2,4 @@
  * Theme exports
  */
 
-export { darkTheme, lightTheme, theme } from "./theme";
+export { darkTheme, lightTheme, PAGE_BACKGROUND, theme, THEMES } from "./theme";

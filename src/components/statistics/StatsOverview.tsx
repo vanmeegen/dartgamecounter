@@ -39,7 +39,7 @@ export const StatsOverview = observer(function StatsOverview({
               {tile.value}
             </Typography>
             {tile.detail && (
-              <Typography sx={{ fontSize: "0.9rem", color: "text.secondary" }}>
+              <Typography sx={{ fontSize: "1rem", color: "text.secondary" }}>
                 {tile.detail}
               </Typography>
             )}
@@ -53,7 +53,7 @@ export const StatsOverview = observer(function StatsOverview({
             points={model.trend}
             selectedIndex={model.selectedTrendIndex}
             caption={model.trendCaption}
-            onSelect={(index) => model.toggleTrendPoint(index)}
+            onSelect={(fraction) => model.selectTrendPointAt(fraction)}
           />
         </StatsSection>
       )}

@@ -18,6 +18,8 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import InstallMobileIcon from "@mui/icons-material/InstallMobile";
 import PeopleIcon from "@mui/icons-material/People";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import LightModeIcon from "@mui/icons-material/LightMode";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import { usePlayerSetupStore, useUIStore } from "../../hooks/useStores";
 import { AddPlayerForm } from "./AddPlayerForm";
@@ -84,13 +86,17 @@ export const PlayerSetupView = observer(function PlayerSetupView(): JSX.Element 
         <Typography variant="h4" component="h1">
           Players
         </Typography>
-        <IconButton
-          onClick={() => setShowManagePlayers(true)}
-          title="Manage remembered players"
-          size="small"
-        >
-          <PeopleIcon />
-        </IconButton>
+        <Box sx={{ display: "flex", gap: 0.5 }}>
+          <IconButton
+            onClick={() => uiStore.toggleThemeMode()}
+            title={uiStore.themeMode === "light" ? "Dark design" : "Light design"}
+          >
+            {uiStore.themeMode === "light" ? <DarkModeIcon /> : <LightModeIcon />}
+          </IconButton>
+          <IconButton onClick={() => setShowManagePlayers(true)} title="Manage remembered players">
+            <PeopleIcon />
+          </IconButton>
+        </Box>
       </Box>
 
       {/* Menu entries */}

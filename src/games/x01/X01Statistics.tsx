@@ -168,7 +168,7 @@ function StatsTable({
         {title}
       </Typography>
       <TableContainer>
-        <Table size="small" sx={{ "& td, & th": { px: 0.5, py: 0.25, fontSize: "0.9rem" } }}>
+        <Table size="small" sx={{ "& td, & th": { px: 0.5, py: 0.25, fontSize: "1rem" } }}>
           <TableHead>
             <TableRow>
               <TableCell sx={{ fontWeight: 600 }}></TableCell>

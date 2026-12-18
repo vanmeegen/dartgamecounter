@@ -10,7 +10,6 @@
 import { useState, type JSX } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
 import UndoIcon from "@mui/icons-material/Undo";
 import type { Multiplier } from "../../../types";
 import {
@@ -19,38 +18,52 @@ import {
   formatButtonLabel,
   getBullButtonText,
 } from "./ButtonInputModel";
+import { SHORT_SCREEN } from "../play/breakpoints";
 
 interface ButtonInputProps {
   onThrow: (segment: number, multiplier: Multiplier) => void;
   onUndo: () => void;
 }
 
-/** Shared sx for modifier/action buttons in the top row */
+const KEY_GAP = "4px";
+
+/** Shared sx for the Double / Triple / Undo buttons in the top row */
 const modifierButtonSx = {
   flex: 1,
   minWidth: 0,
-  py: 1,
-  fontSize: "clamp(1rem, 4vw, 1.5rem)",
+  minHeight: 52,
+  [SHORT_SCREEN]: { minHeight: 44 },
+  px: 0.5,
+  fontSize: "clamp(1.3rem, 6.2vw, 1.6rem)",
   fontWeight: 700,
+  borderWidth: 2,
+  "&:hover": { borderWidth: 2 },
 } as const;
 
 /**
- * Shared sx for the number, bull and miss buttons. The label scales with the
- * keypad itself (container query units), so it fits whatever space the score
- * display leaves on a given phone.
+ * Shared sx for the number, bull and miss buttons: white keys with dark
+ * digits. The label scales with the keypad itself (container query units), so
+ * it fits whatever space the score display leaves; browsers without those
+ * units keep the viewport-based size.
  */
 const numberButtonSx = {
   flex: 1,
   minWidth: 0,
   minHeight: 0,
   p: 0,
-  fontSize: "clamp(1.1rem, min(10cqw, 9cqh), 3.5rem)",
+  fontSize: "clamp(1.5rem, 10vw, 7vh)",
+  "@supports (font-size: 1cqw)": { fontSize: "clamp(1.5rem, min(11cqw, 10cqh), 3.75rem)" },
   fontWeight: 700,
   lineHeight: 1,
+  color: "text.primary",
+  bgcolor: "background.paper",
+  borderColor: "divider",
+  "&:hover": { bgcolor: "background.paper", borderColor: "divider" },
+  "&:active": { bgcolor: "primary.main", color: "primary.contrastText" },
 } as const;
 
 /** A keypad row that may shrink below the height of its labels */
-const keypadRowSx = { display: "flex", gap: "2px", flex: 1, minHeight: 0 } as const;
+const keypadRowSx = { display: "flex", gap: KEY_GAP, flex: 1, minHeight: 0 } as const;
 
 export function ButtonInput({ onThrow, onUndo }: ButtonInputProps): JSX.Element {
   const [modifier, setModifier] = useState<Multiplier>(1);
@@ -84,19 +97,20 @@ export function ButtonInput({ onThrow, onUndo }: ButtonInputProps): JSX.Element 
 
   return (
     <Box
+      data-testid="keypad"
       sx={{
         display: "flex",
         flexDirection: "column",
-        gap: "2px",
+        gap: KEY_GAP,
         height: "100%",
         containerType: "size",
       }}
     >
       {/* Modifier row: D, T, Undo */}
-      <Box sx={{ display: "flex", gap: "2px" }}>
+      <Box sx={{ display: "flex", gap: KEY_GAP }}>
         <Button
           variant={modifier === 2 ? "contained" : "outlined"}
-          color={modifier === 2 ? "secondary" : "inherit"}
+          color="secondary"
           onClick={() => handleToggleModifier(2)}
           sx={modifierButtonSx}
         >
@@ -104,28 +118,27 @@ export function ButtonInput({ onThrow, onUndo }: ButtonInputProps): JSX.Element 
         </Button>
         <Button
           variant={modifier === 3 ? "contained" : "outlined"}
-          color={modifier === 3 ? "secondary" : "inherit"}
+          color="secondary"
           onClick={() => handleToggleModifier(3)}
           sx={modifierButtonSx}
         >
           Triple
         </Button>
-        <IconButton
+        <Button
+          variant="outlined"
+          color="inherit"
           onClick={onUndo}
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            borderRadius: 2,
-            border: "1px solid",
-            borderColor: "divider",
-          }}
+          aria-label="Undo"
+          sx={{ ...modifierButtonSx, borderColor: "divider" }}
         >
-          <UndoIcon sx={{ fontSize: "clamp(1rem, 4vw, 1.5rem)" }} />
-        </IconButton>
+          <UndoIcon sx={{ fontSize: "1.8rem" }} />
+        </Button>
       </Box>
 
       {/* Number grid */}
-      <Box sx={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: "2px", minHeight: 0 }}>
+      <Box
+        sx={{ flexGrow: 1, display: "flex", flexDirection: "column", gap: KEY_GAP, minHeight: 0 }}
+      >
         {numbers.map((row, rowIndex) => (
           <Box key={rowIndex} sx={keypadRowSx}>
             {row.map((num) => (
@@ -148,12 +161,17 @@ export function ButtonInput({ onThrow, onUndo }: ButtonInputProps): JSX.Element 
             onClick={handleBull}
             sx={{
               ...numberButtonSx,
-              bgcolor: modifier >= 2 ? "rgba(0,188,212,0.2)" : undefined,
+              ...(modifier >= 2 && { borderColor: "secondary.main", color: "secondary.main" }),
             }}
           >
             {getBullButtonText(modifier)}
           </Button>
-          <Button variant="outlined" color="error" onClick={handleMiss} sx={numberButtonSx}>
+          <Button
+            variant="outlined"
+            onClick={handleMiss}
+            aria-label="Miss"
+            sx={{ ...numberButtonSx, color: "error.main" }}
+          >
             M
           </Button>
         </Box>

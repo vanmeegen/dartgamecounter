@@ -1,35 +1,22 @@
 /**
- * X01PlayView - complete gameplay view for X01 games
- * Self-contained: handles scoring, input, checkout, winner dialog, statistics.
+ * X01PlayView - complete gameplay view for X01 games:
+ * scores with finish suggestion, input, winner dialog and statistics.
  */
 
-import { useState, type JSX } from "react";
+import type { JSX } from "react";
 import { observer } from "mobx-react-lite";
-import Box from "@mui/material/Box";
-import Container from "@mui/material/Container";
-import IconButton from "@mui/material/IconButton";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
-import MenuIcon from "@mui/icons-material/Menu";
-import ExitToAppIcon from "@mui/icons-material/ExitToApp";
-import InstallMobileIcon from "@mui/icons-material/InstallMobile";
-import AppsIcon from "@mui/icons-material/Apps";
-import AdjustIcon from "@mui/icons-material/Adjust";
 import { useStores } from "../../hooks/useStores";
-import { ButtonInput } from "../../shared/components/input";
-import { DartboardInput } from "../../shared/components/dartboard";
-import { CurrentVisitDisplay } from "../../shared/components/CurrentVisitDisplay";
 import { WinnerDialog } from "../../shared/components/dialogs";
+import { PlayScreen } from "../../shared/components/play";
 import { X01ScoreDisplay } from "./X01ScoreDisplay";
 import { X01Statistics } from "./X01Statistics";
 import {
   getLegWinner as findLegWinner,
   computeCurrentGameStats,
+  formatGameStatus,
   getAllTimeStats,
 } from "./X01PresentationModel";
-import { createMatchRecord } from "./matchHistory";
+import { createMatchId, createMatchRecord } from "./matchHistory";
 import type { GamePlayComponentProps } from "../types";
 import type { X01Game } from "./X01Game";
 import type { X01PlayerStats, X01AllTimePlayerStats } from "./types";
@@ -44,15 +31,6 @@ export const X01PlayView = observer(function X01PlayView({
 }: GamePlayComponentProps): JSX.Element {
   const { uiStore, statisticsStore } = useStores();
   const game = baseGame as X01Game;
-  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
-
-  if (!game) {
-    return (
-      <Container maxWidth="sm" sx={{ py: 3, textAlign: "center" }}>
-        No game in progress.
-      </Container>
-    );
-  }
 
   const handleThrow = (segment: number, multiplier: 1 | 2 | 3): void => {
     onThrow(segment, multiplier);
@@ -69,7 +47,7 @@ export const X01PlayView = observer(function X01PlayView({
   };
 
   const saveGameStats = (): void => {
-    statisticsStore.recordMatch(createMatchRecord(game, crypto.randomUUID(), Date.now()));
+    void statisticsStore.recordMatch(createMatchRecord(game, createMatchId(), Date.now()));
   };
 
   const handleNewGame = (): void => {
@@ -79,7 +57,6 @@ export const X01PlayView = observer(function X01PlayView({
   };
 
   const handleLeaveGame = (): void => {
-    handleMenuClose();
     saveGameStats();
     onLeaveGame();
   };
@@ -92,92 +69,16 @@ export const X01PlayView = observer(function X01PlayView({
     ? getAllTimeStats(game, (gt, pn) => statisticsStore.getPlayerStats(gt, pn))
     : new Map<string, X01AllTimePlayerStats | null>();
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>): void => {
-    setMenuAnchor(event.currentTarget);
-  };
-
-  const handleMenuClose = (): void => {
-    setMenuAnchor(null);
-  };
-
-  const handleToggleInput = (): void => {
-    handleMenuClose();
-    uiStore.toggleInputMethod();
-  };
-
   return (
-    <Box
-      sx={{
-        height: "100vh",
-        height: "100dvh", // Dynamic viewport height for mobile
-        display: "flex",
-        flexDirection: "column",
-        bgcolor: "background.default",
-        overflow: "hidden",
-      }}
+    <PlayScreen
+      status={formatGameStatus(game)}
+      scores={<X01ScoreDisplay game={game} />}
+      visit={game.state.currentVisit}
+      lastCompletedVisit={game.lastCompletedVisit}
+      onThrow={handleThrow}
+      onUndo={onUndo}
+      onLeaveGame={handleLeaveGame}
     >
-      {/* Player scores with overlaid menu/install */}
-      <Box sx={{ flexShrink: 0, position: "relative" }}>
-        <Box sx={{ position: "absolute", top: 4, right: 4, zIndex: 1, display: "flex", gap: 0.5 }}>
-          {uiStore.canInstall && (
-            <IconButton
-              size="small"
-              onClick={() => uiStore.promptInstall()}
-              sx={{ color: "primary.main" }}
-            >
-              <InstallMobileIcon fontSize="small" />
-            </IconButton>
-          )}
-          <IconButton size="small" onClick={handleMenuOpen}>
-            <MenuIcon fontSize="small" />
-          </IconButton>
-          <Menu
-            anchorEl={menuAnchor}
-            open={Boolean(menuAnchor)}
-            onClose={handleMenuClose}
-            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            transformOrigin={{ vertical: "top", horizontal: "right" }}
-          >
-            <MenuItem onClick={handleToggleInput}>
-              <ListItemIcon>
-                {uiStore.inputMethod === "buttons" ? (
-                  <AdjustIcon fontSize="small" />
-                ) : (
-                  <AppsIcon fontSize="small" />
-                )}
-              </ListItemIcon>
-              <ListItemText>
-                {uiStore.inputMethod === "buttons" ? "Use Dartboard" : "Use Buttons"}
-              </ListItemText>
-            </MenuItem>
-            <MenuItem onClick={handleLeaveGame}>
-              <ListItemIcon>
-                <ExitToAppIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText>Leave Game</ListItemText>
-            </MenuItem>
-          </Menu>
-        </Box>
-        <X01ScoreDisplay game={game} />
-      </Box>
-
-      {/* Current visit */}
-      <Box sx={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 1, px: 1, pb: 1 }}>
-        <CurrentVisitDisplay
-          visit={game.state.currentVisit}
-          lastCompletedVisit={game.lastCompletedVisit}
-        />
-      </Box>
-
-      {/* Input area - takes remaining space */}
-      <Box sx={{ flexGrow: 1, display: "flex", flexDirection: "column", p: 1, minHeight: 0 }}>
-        {uiStore.inputMethod === "buttons" ? (
-          <ButtonInput onThrow={handleThrow} onUndo={onUndo} />
-        ) : (
-          <DartboardInput onThrow={handleThrow} onUndo={onUndo} />
-        )}
-      </Box>
-
       {/* Winner dialog with X01-specific statistics */}
       <WinnerDialog
         open={uiStore.showWinnerDialog}
@@ -195,6 +96,6 @@ export const X01PlayView = observer(function X01PlayView({
           />
         )}
       </WinnerDialog>
-    </Box>
+    </PlayScreen>
   );
 });

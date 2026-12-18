@@ -12,7 +12,7 @@ import { X01PlayView } from "./X01PlayView";
 import type { X01Config } from "./types";
 import type { Game } from "../types";
 import type { StatisticsStore } from "../../stores/StatisticsStore";
-import { createMatchRecord } from "./matchHistory";
+import { createMatchId, createMatchRecord } from "./matchHistory";
 
 /** Register X01 game in the global registry */
 gameRegistry.register<X01Config>({
@@ -27,7 +27,7 @@ gameRegistry.register<X01Config>({
   createGame: (players, config) => new X01Game(players, config),
   recordStats: async (game: Game, statisticsStore: unknown) => {
     const store = statisticsStore as StatisticsStore;
-    await store.recordMatch(createMatchRecord(game as X01Game, crypto.randomUUID(), Date.now()));
+    await store.recordMatch(createMatchRecord(game as X01Game, createMatchId(), Date.now()));
   },
 });
 
@@ -43,6 +43,7 @@ export {
   buildLegRounds,
   calculateDetailedStats,
   collectPlayerLegs,
+  createMatchId,
   createMatchRecord,
   summarizeMatch,
 } from "./matchHistory";

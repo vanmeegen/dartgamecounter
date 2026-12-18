@@ -1,21 +1,19 @@
 @import "tailwindcss";
 
 @layer base {
+  /*
+   * The app brings its own light and dark theme (chosen in the app, see
+   * UIStore). "only" keeps browsers from re-colouring the page with their
+   * automatic dark mode, which made the light theme unreadable on some phones.
+   */
   :root {
-    @apply font-sans;
-    color-scheme: light dark;
+    @apply font-sans text-[#13201a] bg-[#f3f6f4];
+    color-scheme: only light;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      @apply text-[rgba(255,255,255,0.87)] bg-[#0a0e14];
-    }
-  }
-
-  @media (prefers-color-scheme: light) {
-    :root {
-      @apply text-[rgba(0,0,0,0.87)] bg-[#f0f2f5];
-    }
+  :root[data-theme="dark"] {
+    @apply text-[#f1f5f3] bg-[#1c2428];
+    color-scheme: only dark;
   }
 
   body {

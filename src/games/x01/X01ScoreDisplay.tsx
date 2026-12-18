@@ -10,10 +10,10 @@ import { observer } from "mobx-react-lite";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
-import Chip from "@mui/material/Chip";
 import type { X01Game } from "./X01Game";
 import { formatAverage } from "./X01PresentationModel";
 import { X01CheckoutDisplay } from "./X01CheckoutDisplay";
+import { SHORT_SCREEN } from "../../shared/components/play/breakpoints";
 
 interface X01ScoreDisplayProps {
   game: X01Game;
@@ -28,44 +28,39 @@ export const X01ScoreDisplay = observer(function X01ScoreDisplay({
   const currentLegsWon = game.getPlayerLegsWon(currentPlayer.id);
   const otherPlayers = game.players.filter((p) => p.id !== currentPlayer.id);
   const showLegs = game.config.legs > 1;
-  const legsToWin = game.getLegsToWin();
 
   return (
-    <Box sx={{ px: 1, pb: 1, pt: 0.5 }}>
-      {/* Leg indicator */}
-      {showLegs && (
-        <Box sx={{ display: "flex", justifyContent: "center", mb: 0.5 }}>
-          <Chip
-            label={`Leg ${game.state.currentLeg} - First to ${legsToWin}`}
-            size="small"
-            variant="outlined"
-            sx={{ fontSize: "0.85rem" }}
-          />
-        </Box>
-      )}
-
-      {/* Current player - large display */}
+    <Box>
+      {/* Current player - large display in the accent colour */}
       <Paper
+        data-testid="current-player"
         sx={{
           py: 1,
           px: 1.5,
-          mb: 0.5,
-          background: "linear-gradient(135deg, rgba(0,230,118,0.18) 0%, rgba(0,188,212,0.12) 100%)",
-          border: "1px solid rgba(0,230,118,0.25)",
+          mb: 0.75,
+          bgcolor: "primary.main",
+          color: "primary.contrastText",
+          border: "none",
+          [SHORT_SCREEN]: { py: 0.5 },
         }}
       >
-        {/* Right padding keeps the name clear of the menu buttons overlaid by the play view */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, pr: showLegs ? 0 : 5 }}>
-          <Typography noWrap sx={{ fontSize: "1.15rem", fontWeight: 700, lineHeight: 1.3 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <Typography noWrap sx={{ fontSize: "1.3rem", fontWeight: 700, lineHeight: 1.3 }}>
             {currentPlayer.name}
           </Typography>
           {showLegs && (
-            <Chip
-              label={`${currentLegsWon} legs`}
-              size="small"
-              color="secondary"
-              sx={{ fontSize: "0.8rem", height: 22, flexShrink: 0 }}
-            />
+            <Typography
+              sx={{
+                fontSize: "1rem",
+                fontWeight: 700,
+                px: 1,
+                border: "1.5px solid currentColor",
+                borderRadius: 4,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {currentLegsWon} {currentLegsWon === 1 ? "Leg" : "Legs"}
+            </Typography>
           )}
         </Box>
         <Box
@@ -75,28 +70,23 @@ export const X01ScoreDisplay = observer(function X01ScoreDisplay({
             alignItems: "end",
             columnGap: 0.5,
             // Tall enough for a wrapped finish, so the card does not jump when one appears
-            minHeight: "3.7rem",
+            minHeight: "4rem",
+            [SHORT_SCREEN]: { minHeight: "3.5rem" },
           }}
         >
           <X01CheckoutDisplay suggestion={game.getCheckoutSuggestion()} />
           <Typography
             variant="h2"
-            sx={{ fontSize: "clamp(3rem, 16vw, 4.5rem)", fontWeight: 700, lineHeight: 1 }}
+            data-testid="current-score"
+            sx={{ fontSize: "clamp(3.2rem, 17vw, 4.75rem)", fontWeight: 800, lineHeight: 1 }}
           >
             {currentScore}
           </Typography>
           <Box sx={{ justifySelf: "end", textAlign: "right" }}>
-            <Typography sx={{ fontSize: "0.8rem", color: "text.secondary", lineHeight: 1.2 }}>
-              Average
-            </Typography>
+            <Typography sx={{ fontSize: "1rem", lineHeight: 1.2 }}>Average</Typography>
             <Typography
               data-testid="current-average"
-              sx={{
-                fontSize: "clamp(1.4rem, 6.5vw, 1.9rem)",
-                color: "secondary.main",
-                lineHeight: 1,
-                fontWeight: 700,
-              }}
+              sx={{ fontSize: "clamp(1.5rem, 7vw, 2rem)", lineHeight: 1, fontWeight: 700 }}
             >
               {formatAverage(currentAverage)}
             </Typography>
@@ -106,25 +96,25 @@ export const X01ScoreDisplay = observer(function X01ScoreDisplay({
 
       {/* Other players - compact cards that wrap onto further rows when there are many */}
       {otherPlayers.length > 0 && (
-        <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap" }}>
+        <Box sx={{ display: "flex", gap: 0.75, flexWrap: "wrap" }}>
           {otherPlayers.map((player) => (
             <Paper
               key={player.id}
+              data-testid="other-player"
               sx={{
                 flex: "1 1 80px",
                 minWidth: 0,
                 py: 0.5,
                 px: 1,
-                bgcolor: "background.paper",
                 containerType: "inline-size",
               }}
             >
               <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.5 }}>
-                <Typography noWrap sx={{ fontSize: "0.95rem", color: "text.secondary" }}>
+                <Typography noWrap sx={{ fontSize: "1.05rem", color: "text.secondary" }}>
                   {player.name}
                 </Typography>
                 {showLegs && (
-                  <Typography sx={{ fontSize: "0.9rem", color: "secondary.main", fontWeight: 600 }}>
+                  <Typography sx={{ fontSize: "1.05rem", fontWeight: 700 }}>
                     ({game.getPlayerLegsWon(player.id)})
                   </Typography>
                 )}
@@ -139,10 +129,10 @@ export const X01ScoreDisplay = observer(function X01ScoreDisplay({
                   "@container (max-width: 135px)": { flexDirection: "column" },
                 }}
               >
-                <Typography sx={{ fontSize: "1.6rem", fontWeight: 700, lineHeight: 1.2 }}>
+                <Typography sx={{ fontSize: "1.7rem", fontWeight: 700, lineHeight: 1.2 }}>
                   {game.getPlayerScore(player.id)}
                 </Typography>
-                <Typography sx={{ fontSize: "1.05rem", fontWeight: 600, color: "text.secondary" }}>
+                <Typography sx={{ fontSize: "1.1rem", fontWeight: 600, color: "text.secondary" }}>
                   Ø {formatAverage(game.getPlayerAverage(player.id))}
                 </Typography>
               </Box>

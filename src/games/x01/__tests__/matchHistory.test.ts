@@ -7,6 +7,7 @@ import {
   buildLegRounds,
   calculateDetailedStats,
   collectPlayerLegs,
+  createMatchId,
   createMatchRecord,
   summarizeMatch,
 } from "../matchHistory";
@@ -284,5 +285,23 @@ describe("createMatchRecord", () => {
     const record = createMatchRecord(game, "id-1", 42);
     expect(() => structuredClone(record)).not.toThrow();
     expect(structuredClone(record).legs[0].visitHistory).toHaveLength(2);
+  });
+});
+
+describe("createMatchId", () => {
+  test("creates a different id every time", () => {
+    expect(createMatchId()).not.toBe(createMatchId());
+  });
+
+  test("works without crypto.randomUUID (page opened over plain http)", () => {
+    const original = crypto.randomUUID;
+    Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
+    try {
+      const first = createMatchId();
+      expect(first.length).toBeGreaterThan(8);
+      expect(createMatchId()).not.toBe(first);
+    } finally {
+      Object.defineProperty(crypto, "randomUUID", { value: original, configurable: true });
+    }
   });
 });

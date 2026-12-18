@@ -33,6 +33,15 @@ const SCORE_BANDS: Omit<X01ScoreBand, "count">[] = [
   { label: "< 40", min: 0, max: 39 },
 ];
 
+/**
+ * Create a unique id for a match. crypto.randomUUID only exists on pages
+ * served over https or from localhost, so there is a fallback for plain http.
+ */
+export function createMatchId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
 /** Capture a game as a match record that can be stored. */
 export function createMatchRecord(game: X01Game, id: string, playedAt: number): X01MatchRecord {
   return {

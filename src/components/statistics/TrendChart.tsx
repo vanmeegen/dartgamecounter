@@ -1,6 +1,6 @@
 /**
  * TrendChart - line chart of one value per match, oldest on the left.
- * Tapping a point selects it; the caption below the chart names its value.
+ * Tapping the chart selects the nearest point; the caption below names its value.
  */
 
 import type { JSX } from "react";
@@ -14,7 +14,8 @@ interface TrendChartProps {
   points: TrendPoint[];
   selectedIndex: number | null;
   caption: string;
-  onSelect: (index: number) => void;
+  /** Called with the tapped position as a fraction (0-1) of the plot width */
+  onSelect: (fraction: number) => void;
 }
 
 const WIDTH = 280;
@@ -62,7 +63,6 @@ export const TrendChart = observer(function TrendChart({
     x: xOf(index, points.length),
     y: yOf(point.value, scale),
   }));
-  const columnWidth = (WIDTH - PLOT.left - PLOT.right) / Math.max(points.length - 1, 1);
   const selected = selectedIndex === null ? null : (coordinates[selectedIndex] ?? null);
 
   return (
@@ -131,20 +131,21 @@ export const TrendChart = observer(function TrendChart({
           />
         ))}
 
-        {/* Tap targets: one full-height column per match */}
-        {coordinates.map(({ matchId, x }, index) => (
-          <rect
-            key={matchId}
-            data-testid="trend-point"
-            x={x - columnWidth / 2}
-            y={0}
-            width={columnWidth}
-            height={HEIGHT}
-            fill="transparent"
-            style={{ cursor: "pointer" }}
-            onClick={() => onSelect(index)}
-          />
-        ))}
+        {/* One tap target for the whole chart: the nearest point is selected */}
+        <rect
+          data-testid="trend-tap-area"
+          x={0}
+          y={0}
+          width={WIDTH}
+          height={HEIGHT}
+          fill="transparent"
+          style={{ cursor: "pointer" }}
+          onClick={(event) => {
+            const area = event.currentTarget.getBoundingClientRect();
+            const x = ((event.clientX - area.left) / area.width) * WIDTH;
+            onSelect((x - PLOT.left) / (WIDTH - PLOT.left - PLOT.right));
+          }}
+        />
       </Box>
       <Typography sx={{ fontSize: "0.95rem", color: "text.secondary", textAlign: "center" }}>
         {caption}

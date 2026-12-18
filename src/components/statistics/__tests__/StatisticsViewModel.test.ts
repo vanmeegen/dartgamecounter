@@ -192,6 +192,18 @@ describe("StatisticsViewModel", () => {
       expect(model.selectedTrendPoint).toBeNull();
     });
 
+    test("selects the trend point closest to where the chart was tapped", () => {
+      // Three points sit at 0, 0.5 and 1 of the plot width.
+      model.selectTrendPointAt(0.4);
+      expect(model.selectedTrendPoint?.matchId).toBe("m2");
+      model.selectTrendPointAt(0.9);
+      expect(model.selectedTrendPoint?.matchId).toBe("m3");
+      model.selectTrendPointAt(-0.3);
+      expect(model.selectedTrendPoint?.matchId).toBe("m1");
+      model.selectTrendPointAt(0.1);
+      expect(model.selectedTrendPoint).toBeNull();
+    });
+
     test("clears the trend selection when the player or range changes", () => {
       model.toggleTrendPoint(0);
       model.setRange(20);
@@ -230,7 +242,10 @@ describe("StatisticsViewModel", () => {
         label: "Spiele (gewonnen / gespielt)",
         value: "3 / 4",
       });
-      expect(model.lifetimeRows.find((r) => r.label === "Average")?.value).toBe("50,0");
+      expect(model.lifetimeRows.find((r) => r.label === "Average")?.value).toBe("50,00");
+      expect(model.lifetimeRows.find((r) => r.label === "Darts/Leg (gewonnen)")?.value).toBe(
+        "20,0"
+      );
     });
   });
 

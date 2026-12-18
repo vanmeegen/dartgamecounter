@@ -19,7 +19,7 @@ export function StatsSection({ title, hint, children }: StatsSectionProps): JSX.
       <Typography component="h2" sx={{ fontSize: "1.15rem", fontWeight: 700 }}>
         {title}
       </Typography>
-      {hint && <Typography sx={{ fontSize: "0.9rem", color: "text.secondary" }}>{hint}</Typography>}
+      {hint && <Typography sx={{ fontSize: "1rem", color: "text.secondary" }}>{hint}</Typography>}
       <div style={{ marginTop: 12 }}>{children}</div>
     </Paper>
   );

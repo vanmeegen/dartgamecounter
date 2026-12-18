@@ -69,7 +69,8 @@ A mobile-first Progressive Web App (PWA) for scoring dart games. Track scores, m
 - Offline support via service worker
 - Standalone display mode -- looks and feels like a native app
 - Responsive portrait layout optimized for phones and tablets
-- Light and dark theme that follows your system preference
+- Light, fresh design by default; a dark design can be switched on in the app
+- Layout adapts to small phones, foldables and tablets; large keys and text throughout
 
 ## No Server Required
 
@@ -96,6 +97,16 @@ bun run build
 # Serve the production build
 bun start
 ```
+
+### Check the layout on different displays
+
+```bash
+bun run test:responsive
+```
+
+Opens the app in Chromium (via Playwright) at the display sizes of common phones, foldables and
+tablets and checks that nothing overflows, keys are large enough, text is not too small and
+contrast is sufficient. Screenshots are written to `responsive-screenshots/`.
 
 ### Deploy
 
