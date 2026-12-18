@@ -3,7 +3,7 @@
  */
 
 import { makeAutoObservable, runInAction } from "mobx";
-import type { AppView, InputMethod, ThemeMode } from "../types";
+import type { AppView, InputMethod, StatsScope, ThemeMode } from "../types";
 import { PAGE_BACKGROUND } from "../theme/theme";
 
 // Type for the beforeinstallprompt event
@@ -27,6 +27,7 @@ export class UIStore {
   currentView: AppView = "player-setup";
   inputMethod: InputMethod = "buttons";
   showWinnerDialog = false;
+  winnerStatsScope: StatsScope = "game";
   showGameMenu = false;
   themeMode: ThemeMode = loadThemeMode();
 
@@ -117,6 +118,11 @@ export class UIStore {
 
   openWinnerDialog(): void {
     this.showWinnerDialog = true;
+    this.winnerStatsScope = "game";
+  }
+
+  setWinnerStatsScope(scope: StatsScope): void {
+    this.winnerStatsScope = scope;
   }
 
   closeWinnerDialog(): void {

@@ -5,7 +5,7 @@
  * ConfigComponent for the selected game is rendered dynamically.
  */
 
-import { useState, useEffect, type JSX } from "react";
+import { useEffect, type JSX } from "react";
 import { observer } from "mobx-react-lite";
 import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
@@ -23,8 +23,7 @@ import { SavePresetDialog } from "../presets/SavePresetDialog";
 import { gameRegistry } from "../../games/registry";
 
 export const GameConfigView = observer(function GameConfigView(): JSX.Element {
-  const { playerSetupStore, gameStore, uiStore } = useStores();
-  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const { playerSetupStore, gameStore, uiStore, savePresetModel } = useStores();
 
   const availableGames = gameRegistry.getAll();
 
@@ -100,12 +99,13 @@ export const GameConfigView = observer(function GameConfigView(): JSX.Element {
         />
       )}
 
-      <Box sx={{ display: "flex", gap: 2 }}>
+      <Box sx={{ display: "flex", gap: 1 }}>
         <Button
           variant="outlined"
           size="large"
           startIcon={<SaveIcon />}
-          onClick={() => setShowSaveDialog(true)}
+          onClick={() => savePresetModel.open()}
+          sx={{ whiteSpace: "nowrap", flexShrink: 0, px: 1.5 }}
           disabled={playerSetupStore.players.length === 0}
         >
           Save Preset
@@ -116,13 +116,14 @@ export const GameConfigView = observer(function GameConfigView(): JSX.Element {
           size="large"
           startIcon={<PlayArrowIcon />}
           onClick={handleStartGame}
+          sx={{ whiteSpace: "nowrap", px: 1 }}
           disabled={playerSetupStore.players.length === 0 || !gameStore.selectedGameId}
         >
           Start Game
         </Button>
       </Box>
 
-      <SavePresetDialog open={showSaveDialog} onClose={() => setShowSaveDialog(false)} />
+      <SavePresetDialog />
     </Container>
   );
 });

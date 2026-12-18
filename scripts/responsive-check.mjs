@@ -46,6 +46,8 @@ const MIN_WORD_KEY_FONT_PX = 20;
 /** Smallest key edge; with eight players on the smallest phones there is less room */
 const MIN_KEY_PX = { default: 44, crowded: 32 };
 const MIN_CONTRAST = { normal: 4.5, large: 3 };
+/** From this display height on, statistics must be readable without scrolling */
+const MIN_HEIGHT_WITHOUT_SCROLLING = 660;
 
 const failures = [];
 const fail = (where, message) => failures.push(`${where}: ${message}`);
@@ -247,6 +249,59 @@ async function startGame(page, players) {
   await page.getByText("Next: Game Setup").click();
 }
 
+/**
+ * Saves a preset with game settings, starts it with one tap, wins a leg and
+ * checks that the winner dialog shows its statistics without scrolling.
+ */
+async function checkPresetAndWinnerDialog(page, device, tag) {
+  await startGame(page, PLAYER_SETS[0]);
+  await page.getByRole("button", { name: "301", exact: true }).click();
+  await page.getByRole("button", { name: "3", exact: true }).click();
+  await page.getByRole("button", { name: /save preset/i }).click();
+  await page.getByLabel("Preset Name").fill("BM");
+  await check(page, `${tag}-preset-save`);
+  await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
+  await page.waitForTimeout(400);
+
+  await page.goto(BASE_URL);
+  await check(page, `${tag}-preset-list`);
+  if ((await page.getByLabel("Start BM").count()) === 0) {
+    fail(tag, "saved preset is not offered on the start screen");
+    return;
+  }
+  await page.getByLabel("Start BM").click();
+  const status = await page.getByTestId("game-status").textContent();
+  if (status !== "301 Double Out · Leg 1 · First to 3") fail(tag, `preset started "${status}"`);
+
+  // 180, 180, then T20 T19 D2 finishes 301
+  for (const [modifier, key] of [
+    ...Array(7).fill(["Triple", "T20"]),
+    ["Triple", "T19"],
+    ["Double", "D2"],
+  ]) {
+    await page.getByRole("button", { name: modifier, exact: true }).click();
+    await page.getByRole("button", { name: key, exact: true }).click();
+  }
+  for (const scope of ["Dieses Spiel", "Gesamt"]) {
+    await page.getByRole("button", { name: scope, exact: true }).click();
+    await check(page, `${tag}-winner-${scope === "Gesamt" ? "all-time" : "game"}`);
+    const size = await page.evaluate(() => {
+      const content = document.querySelector(".MuiDialogContent-root");
+      const table = document.querySelector('[data-testid="winner-stats"]').parentElement;
+      return {
+        needsScrolling: content.scrollHeight > content.clientHeight + 1,
+        cutOff: table.scrollWidth > table.clientWidth + 1,
+      };
+    });
+    if (size.cutOff) fail(tag, `winner statistics (${scope}) are cut off sideways`);
+    if (size.needsScrolling && device.height >= MIN_HEIGHT_WITHOUT_SCROLLING) {
+      fail(tag, `winner statistics (${scope}) need scrolling`);
+    }
+  }
+  await page.getByRole("button", { name: "End Match", exact: true }).click();
+  await page.getByLabel("Delete preset BM").click();
+}
+
 async function runDevice(browser, device, theme) {
   const tag = `${device.name}-${theme}`;
   const context = await browser.newContext({
@@ -291,6 +346,8 @@ async function runDevice(browser, device, theme) {
     }
   }
 
+  await checkPresetAndWinnerDialog(page, device, tag);
+
   // Statistics screens
   await page.goto(BASE_URL);
   await page.waitForTimeout(300);
@@ -299,6 +356,17 @@ async function runDevice(browser, device, theme) {
   await page.getByText("Statistiken").click();
   await page.getByText("Marco", { exact: true }).click();
   await check(page, `${tag}-stats-overview`);
+  if (device.height >= MIN_HEIGHT_WITHOUT_SCROLLING) {
+    const lowest = await page.evaluate(() =>
+      Math.max(
+        ...[...document.querySelectorAll('[data-testid="stat-tile"]')].map(
+          (tile) => tile.getBoundingClientRect().bottom
+        )
+      )
+    );
+    if (lowest > device.height)
+      fail(tag, `key figures need scrolling (end at ${Math.round(lowest)}px)`);
+  }
   await page.getByRole("tab", { name: "Spiele" }).click();
   await check(page, `${tag}-stats-matches`);
   await page.getByTestId("match-row").first().click();

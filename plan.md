@@ -65,6 +65,22 @@ Notes:
       test library); theme tests check the contrast of both colour themes and that index.html,
       manifest and index.css follow the light theme
 
+## E10 - Presets and statistics on small displays
+
+- [x] ✅ **S101 - Game presets work again**: presets with game settings were never stored because
+      the database cannot copy MobX observables; they are saved as plain data now. The save
+      dialog includes the game settings by default, shows what will be saved and reports when
+      saving fails
+- [x] ✅ **S102 - Quick start**: presets are the first thing on the start screen, as large cards
+      with players and game settings; one tap starts the game
+- [x] ✅ **S103 - Winner statistics without scrolling**: compact winner banner, one table with a
+      column per player, switchable between the running game and all-time figures; the average
+      comes first and is highlighted
+- [x] ✅ **S104 - Statistics overview without scrolling**: the averages lead in the accent colour,
+      all other key figures follow compactly
+- [x] ✅ **S105 - Checks**: unit and component tests for the above; the display check also saves
+      and starts a preset, wins a leg and verifies that the statistics need no scrolling
+
 ---
 
 ## Epics & Stories Overview

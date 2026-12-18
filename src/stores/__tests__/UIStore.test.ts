@@ -56,6 +56,24 @@ describe("UIStore", () => {
     });
   });
 
+  describe("winner statistics scope", () => {
+    test("starts with the figures of the current game", () => {
+      expect(store.winnerStatsScope).toBe("game");
+    });
+
+    test("can be switched to the all-time figures", () => {
+      store.setWinnerStatsScope("allTime");
+      expect(store.winnerStatsScope).toBe("allTime");
+    });
+
+    test("every newly opened winner dialog shows the current game again", () => {
+      store.setWinnerStatsScope("allTime");
+      store.closeWinnerDialog();
+      store.openWinnerDialog();
+      expect(store.winnerStatsScope).toBe("game");
+    });
+  });
+
   describe("winner dialog", () => {
     test("openWinnerDialog shows dialog", () => {
       expect(store.showWinnerDialog).toBe(false);

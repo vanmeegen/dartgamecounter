@@ -126,7 +126,7 @@ const PlayerStatistics = observer(function PlayerStatistics({ model }: ModelProp
             value={model.tab}
             onChange={(_, tab: StatsTab) => model.setTab(tab)}
             variant="fullWidth"
-            sx={{ mb: 2 }}
+            sx={{ mb: 1 }}
           >
             <Tab value="overview" label="Übersicht" sx={plainLabelSx} />
             <Tab value="matches" label="Spiele" sx={plainLabelSx} />
@@ -168,8 +168,8 @@ export const StatisticsView = observer(function StatisticsView(): JSX.Element {
   };
 
   return (
-    <Container maxWidth="sm" sx={{ py: 2 }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+    <Container maxWidth="sm" sx={{ py: 1 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
         <IconButton onClick={handleBack} aria-label="Zurück" edge="start">
           <ArrowBackIcon />
         </IconButton>

@@ -52,6 +52,10 @@ export function useStatisticsStore(): RootStore["statisticsStore"] {
   return useStores().statisticsStore;
 }
 
+export function useSavePresetModel(): RootStore["savePresetModel"] {
+  return useStores().savePresetModel;
+}
+
 export function useStatisticsViewModel(): RootStore["statisticsViewModel"] {
   return useStores().statisticsViewModel;
 }

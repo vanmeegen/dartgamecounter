@@ -13,6 +13,24 @@ import { ShareBars } from "./ShareBars";
 import { TrendChart } from "./TrendChart";
 import type { StatisticsViewModel } from "./StatisticsViewModel";
 
+const tileGridSx = {
+  display: "grid",
+  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+  gap: 1,
+} as const;
+
+const accentTileSx = {
+  bgcolor: "primary.main",
+  color: "primary.contrastText",
+  border: "none",
+} as const;
+
+const outlinedTileSx = {
+  borderColor: "primary.main",
+  borderWidth: 2,
+  color: "primary.main",
+} as const;
+
 interface StatsOverviewProps {
   model: StatisticsViewModel;
 }
@@ -22,27 +40,39 @@ export const StatsOverview = observer(function StatsOverview({
 }: StatsOverviewProps): JSX.Element {
   return (
     <Box>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
-          gap: 1,
-          mb: 2,
-        }}
-      >
-        {model.tiles.map((tile) => (
-          <Paper key={tile.label} data-testid="stat-tile" sx={{ p: 1.5 }}>
-            <Typography sx={{ fontSize: "0.95rem", color: "text.secondary" }}>
-              {tile.label}
-            </Typography>
-            <Typography sx={{ fontSize: "1.7rem", fontWeight: 700, lineHeight: 1.2 }}>
+      {/* The averages lead, in the accent colour */}
+      <Box sx={{ ...tileGridSx, mb: 1 }}>
+        {model.heroTiles.map((tile, index) => (
+          <Paper
+            key={tile.label}
+            data-testid="stat-tile"
+            sx={{ py: 1, px: 1.5, ...(index === 0 ? accentTileSx : outlinedTileSx) }}
+          >
+            <Typography sx={{ fontSize: "1.05rem", fontWeight: 600 }}>{tile.label}</Typography>
+            <Typography sx={{ fontSize: "2.4rem", fontWeight: 800, lineHeight: 1.1 }}>
               {tile.value}
             </Typography>
-            {tile.detail && (
-              <Typography sx={{ fontSize: "1rem", color: "text.secondary" }}>
-                {tile.detail}
+          </Paper>
+        ))}
+      </Box>
+
+      {/* All other key figures: label, value and the numbers behind it on one line */}
+      <Box sx={{ ...tileGridSx, mb: 2 }}>
+        {model.detailTiles.map((tile) => (
+          <Paper key={tile.label} data-testid="stat-tile" sx={{ py: 0.75, px: 1.5 }}>
+            <Typography noWrap sx={{ fontSize: "0.95rem", color: "text.secondary" }}>
+              {tile.label}
+            </Typography>
+            <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, flexWrap: "wrap" }}>
+              <Typography sx={{ fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.15 }}>
+                {tile.value}
               </Typography>
-            )}
+              {tile.detail && (
+                <Typography sx={{ fontSize: "0.95rem", color: "text.secondary" }}>
+                  {tile.detail}
+                </Typography>
+              )}
+            </Box>
           </Paper>
         ))}
       </Box>

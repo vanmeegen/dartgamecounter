@@ -99,6 +99,9 @@ export const PlayerSetupView = observer(function PlayerSetupView(): JSX.Element 
         </Box>
       </Box>
 
+      {/* Presets first: the usual game is one tap away */}
+      <PresetList />
+
       {/* Menu entries */}
       <List disablePadding sx={{ mb: 1 }}>
         <ListItem disablePadding>
@@ -113,9 +116,6 @@ export const PlayerSetupView = observer(function PlayerSetupView(): JSX.Element 
           </ListItemButton>
         </ListItem>
       </List>
-
-      {/* Presets section */}
-      <PresetList />
 
       <Divider sx={{ my: 2 }} />
 
